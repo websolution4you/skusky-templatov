@@ -1,1030 +1,1255 @@
 /* ==========================================================================
-   TELIO Pizza & New Bookings KPI Dashboard — Interactive Data & Charts
+   Money S3 Auto — Mobile Accounting App Logic (Device Mobile Template)
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const tooltip = document.getElementById('chartTooltip');
-
-  function showTooltip(evt, html) {
-    if (!tooltip) return;
-    tooltip.innerHTML = html;
-    tooltip.style.opacity = '1';
-    moveTooltip(evt);
-  }
-
-  function moveTooltip(evt) {
-    if (!tooltip) return;
-    const x = Math.min(window.innerWidth - 220, evt.clientX + 14);
-    const y = Math.max(12, evt.clientY - 38);
-    tooltip.style.left = x + 'px';
-    tooltip.style.top = y + 'px';
-  }
-
-  function hideTooltip() {
-    if (!tooltip) return;
-    tooltip.style.opacity = '0';
-  }
-
-  function formatEuro(val) {
-    return val
+  function fmtEur(num) {
+    return Number(num || 0)
       .toFixed(2)
       .replace('.', ',')
       .replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
   }
 
-  /* ------------------------------------------------------------------------
-     Period Datasets (Dnes / 7 dní / 30 dní) — Realistic Populated Statistics
-     ------------------------------------------------------------------------ */
-  const PERIOD_DATA = {
-    today: {
-      labelSuffix: 'dnes',
-      chartTitle: 'Predaj (Dnes po hodinách)',
-      hourlySub: 'Heatmapa – dnešná špička',
-      orders: '26',
-      ordersTrend: '+18,2%',
-      revenue: '318,40 €',
-      revenueTrend: '+21,5%',
-      avg: '12,25 €',
-      avgSub: 'dnešný priemer',
-      avgTrend: '+4,8%',
-      topCust: '421232408736',
-      topCustOrders: '3 objednávky dnes',
-      upsell: '34,50 €',
-      upsellTrend: '+29,0%',
-      voiceRev: '214,60 €',
-      voiceSub: '18 AI hovorov vybavených bez čakania',
-      bookingsCount: '9 termínov',
-      bookingsSub: '32 hostí dnes večer • 100% potvrdených',
-      savedHours: '2,4 hod.',
-      bestDay: '18:00 – 19:00 (74,80 €)',
-      channels: [64, 19, 12, 5],
-      sliders: [96.2, 92.3, 88.0],
-      donuts: [
-        { title: 'Konverzia hovorov', sub: '18 z 22 hovorov', pct: 82, color: '#13243a' },
-        { title: 'Spokojnosť AI', sub: 'hodnotenie klientov', pct: 95, color: '#25466f' },
-        { title: 'Opakovaní klienti', sub: 'verní zákazníci', pct: 68, color: '#4f75a4' },
-        { title: 'AI Upsell nápojov', sub: 'úspešná ponuka', pct: 42, color: '#7395be' }
-      ],
-      salesSeries: [
-        { label: '10:00', rev: 14.4, ai: 1 },
-        { label: '11:00', rev: 36.8, ai: 3 },
-        { label: '12:00', rev: 58.5, ai: 5 },
-        { label: '13:00', rev: 42.9, ai: 3 },
-        { label: '14:00', rev: 19.8, ai: 2 },
-        { label: '15:00', rev: 15.4, ai: 1 },
-        { label: '16:00', rev: 22.8, ai: 2 },
-        { label: '17:00', rev: 33.0, ai: 3 },
-        { label: '18:00', rev: 74.8, ai: 6 }
-      ],
-      heatmapScale: 0.16,
-      streets: [
-        { name: 'Rozvoj', count: 7, x: 82, y: 53, level: 'high' },
-        { name: 'Dlhá', count: 5, x: 72, y: 74, level: 'high' },
-        { name: 'Nová', count: 4, x: 23, y: 52, level: 'medium' },
-        { name: 'Námestie Majstra Pavla', count: 3, x: 49, y: 51, level: 'medium' },
-        { name: 'Francisciho', count: 3, x: 38, y: 63, level: 'medium' },
-        { name: 'Sídlisko Pri Prameni', count: 2, x: 33, y: 37, level: 'low' },
-        { name: 'Baštová', count: 2, x: 34, y: 23, level: 'low' }
-      ]
-    },
-    '7d': {
-      labelSuffix: '7 dní',
-      chartTitle: 'Predaj (Posledných 7 dní)',
-      hourlySub: 'Heatmapa – posledných 7 dní',
-      orders: '128',
-      ordersTrend: '+16,4%',
-      revenue: '1 548,90 €',
-      revenueTrend: '+14,9%',
-      avg: '12,10 €',
-      avgSub: 'posledných 7 dní',
-      avgTrend: '+5,2%',
-      topCust: '421232408736',
-      topCustOrders: '6 objednávok',
-      upsell: '132,00 €',
-      upsellTrend: '+31,5%',
-      voiceRev: '982,40 €',
-      voiceSub: '84 AI hovorov vybavených automaticky',
-      bookingsCount: '27 termínov',
-      bookingsSub: '98 hostí • 96,3% potvrdených cez SMS',
-      savedHours: '11,2 hod.',
-      bestDay: 'Piatok (312,50 €)',
-      channels: [61, 22, 11, 6],
-      sliders: [95.1, 90.4, 86.5],
-      donuts: [
-        { title: 'Konverzia hovorov', sub: '84 zo 106 hovorov', pct: 79, color: '#13243a' },
-        { title: 'Spokojnosť AI', sub: 'hodnotenie klientov', pct: 93, color: '#25466f' },
-        { title: 'Opakovaní klienti', sub: 'verní zákazníci', pct: 65, color: '#4f75a4' },
-        { title: 'AI Upsell nápojov', sub: 'úspešná ponuka', pct: 38, color: '#7395be' }
-      ],
-      salesSeries: [
-        { label: 'Po', rev: 164.2, ai: 11 },
-        { label: 'Ut', rev: 178.5, ai: 12 },
-        { label: 'St', rev: 205.8, ai: 14 },
-        { label: 'Št', rev: 218.4, ai: 15 },
-        { label: 'Pi', rev: 312.5, ai: 22 },
-        { label: 'So', rev: 289.0, ai: 19 },
-        { label: 'Ne', rev: 180.5, ai: 13 }
-      ],
-      heatmapScale: 0.35,
-      streets: [
-        { name: 'Rozvoj', count: 34, x: 82, y: 53, level: 'high' },
-        { name: 'Dlhá', count: 26, x: 72, y: 74, level: 'high' },
-        { name: 'Nová', count: 21, x: 23, y: 52, level: 'medium' },
-        { name: 'Francisciho', count: 16, x: 38, y: 63, level: 'medium' },
-        { name: 'Námestie Majstra Pavla', count: 13, x: 49, y: 51, level: 'medium' },
-        { name: 'Sídlisko Pri Prameni', count: 10, x: 33, y: 37, level: 'low' },
-        { name: 'Baštová', count: 8, x: 34, y: 23, level: 'low' }
-      ]
-    },
-    '30d': {
-      labelSuffix: '30 dní',
-      chartTitle: 'Predaj (30 dní)',
-      hourlySub: 'Heatmapa – posledných 30 dní',
-      orders: '486',
-      ordersTrend: '+24,8%',
-      revenue: '5 892,40 €',
-      revenueTrend: '+19,3%',
-      avg: '12,12 €',
-      avgSub: 'posledných 30 dní',
-      avgTrend: '+6,4%',
-      topCust: '421232408736',
-      topCustOrders: '14 objednávok',
-      upsell: '487,50 €',
-      upsellTrend: '+34,2%',
-      voiceRev: '3 640,80 €',
-      voiceSub: '312 hovorov vybavených bez čakania',
-      bookingsCount: '94 termínov',
-      bookingsSub: '348 hostí • 96,8% potvrdených cez SMS',
-      savedHours: '42,5 hod.',
-      bestDay: 'Piatok 12.12. (418,90 €)',
-      channels: [62, 21, 11, 6],
-      sliders: [94.6, 89.2, 84.0],
-      donuts: [
-        { title: 'Konverzia hovorov', sub: '312 z 398 hovorov', pct: 78, color: '#13243a' },
-        { title: 'Spokojnosť AI', sub: 'hodnotenie 4,8 / 5', pct: 92, color: '#25466f' },
-        { title: 'Opakovaní klienti', sub: 'verní zákazníci', pct: 64, color: '#4f75a4' },
-        { title: 'AI Upsell nápojov', sub: 'úspešná ponuka', pct: 39, color: '#7395be' }
-      ],
-      salesSeries: [
-        { label: '20.11.', rev: 182.4, ai: 12 },
-        { label: '22.11.', rev: 245.0, ai: 16 },
-        { label: '24.11.', rev: 168.5, ai: 11 },
-        { label: '26.11.', rev: 214.2, ai: 14 },
-        { label: '28.11.', rev: 328.6, ai: 22 },
-        { label: '30.11.', rev: 276.0, ai: 18 },
-        { label: '02.12.', rev: 194.8, ai: 13 },
-        { label: '04.12.', rev: 236.5, ai: 16 },
-        { label: '06.12.', rev: 362.0, ai: 25 },
-        { label: '08.12.', rev: 208.4, ai: 14 },
-        { label: '10.12.', rev: 254.9, ai: 17 },
-        { label: '12.12.', rev: 418.9, ai: 29 },
-        { label: '14.12.', rev: 339.2, ai: 23 },
-        { label: '16.12.', rev: 229.0, ai: 15 },
-        { label: '18.12.', rev: 318.4, ai: 21 }
-      ],
-      heatmapScale: 1,
-      streets: [
-        { name: 'Rozvoj', count: 128, x: 82, y: 53, level: 'high' },
-        { name: 'Dlhá', count: 96, x: 72, y: 74, level: 'high' },
-        { name: 'Nová', count: 74, x: 23, y: 52, level: 'medium' },
-        { name: 'Francisciho', count: 58, x: 38, y: 63, level: 'medium' },
-        { name: 'Námestie Majstra Pavla', count: 52, x: 49, y: 51, level: 'medium' },
-        { name: 'Sídlisko Pri Prameni', count: 43, x: 33, y: 37, level: 'low' },
-        { name: 'Baštová', count: 35, x: 34, y: 23, level: 'low' }
-      ]
-    }
-  };
-
-  /* Base 30-day Hourly Matrix: 7 days (Po..Ne) x 13 hours (10:00..22:00) */
-  const BASE_HOURLY_MATRIX = [
-    { day: 'Po', vals: [1, 4, 8, 6, 3, 2, 3, 5, 8, 7, 4, 2, 0] },
-    { day: 'Ut', vals: [1, 5, 9, 7, 4, 2, 3, 6, 9, 8, 4, 2, 1] },
-    { day: 'St', vals: [2, 6, 11, 8, 6, 3, 5, 7, 11, 9, 5, 3, 1] },
-    { day: 'Št', vals: [2, 6, 10, 9, 5, 4, 5, 8, 12, 10, 6, 3, 1] },
-    { day: 'Pi', vals: [3, 8, 13, 11, 6, 5, 7, 13, 19, 18, 12, 7, 3] },
-    { day: 'So', vals: [2, 5, 9, 10, 8, 6, 8, 14, 21, 19, 14, 8, 4] },
-    { day: 'Ne', vals: [1, 4, 8, 9, 7, 5, 6, 11, 15, 13, 8, 4, 1] }
-  ];
-  const HOURS_HEADER = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00'];
-
-  /* ------------------------------------------------------------------------
-     Orders & New Bookings Dataset (Preserving Telio Items + Rich Records)
-     ------------------------------------------------------------------------ */
-  let ordersData = [
-    {
-      id: 101,
-      time: '09:53',
-      customer: 'Tomáš Hruška',
-      phone: '421232408736',
-      items: '1x Prosciutto Cotto, 1x Miešaný šalát s paradajkou',
-      channel: 'AI Hovor',
-      amount: 11.70,
-      status: 'Vybavená',
-      address: 'Rozvoj 14, Levoča',
-      note: 'AI asistent (hovor 42s) • Upsell: pridaný miešaný šalát (+3,20 €)'
-    },
-    {
-      id: 102,
-      time: '09:41',
-      customer: 'Rezervácia stola • 4 osoby',
-      phone: '+421 907 614 220',
-      items: 'New Booking: Dnes 18:30 • Stôl č. 4 (nefajčiarska zóna)',
-      channel: 'New Booking',
-      amount: 0.00,
-      status: 'Vybavená',
-      address: 'Prevádzka Námestie Majstra Pavla, Levoča',
-      note: 'Potvrdené SMS pripomienkou • Predobjednávka: 2x Bresaola, 1x Quattro Formaggi'
-    },
-    {
-      id: 103,
-      time: '09:27',
-      customer: 'Martin Kováč',
-      phone: '421232408736',
-      items: '1x Margherita, 1x Royal Crown Cola',
-      channel: 'AI Hovor',
-      amount: 9.70,
-      status: 'Na rozvoze',
-      address: 'Dlhá 28, Levoča',
-      note: 'AI asistent (hovor 36s) • Upsell: Royal Crown Cola (+3,20 €)'
-    },
-    {
-      id: 104,
-      time: '09:24',
-      customer: 'Jana Poláková',
-      phone: '421232408736',
-      items: '1x Funghi',
-      channel: 'AI Hovor',
-      amount: 7.70,
-      status: 'Vybavená',
-      address: 'Nová 9, Levoča',
-      note: 'AI asistent (hovor 29s) • Bez cibuľky, platba kartou kuriérovi'
-    },
-    {
-      id: 105,
-      time: '08:55',
-      customer: 'Lukáš Varga',
-      phone: '+421 911 408 392',
-      items: '1x Ventricina, 1x Mortadella E Pistacio',
-      channel: 'Web Online',
-      amount: 24.80,
-      status: 'V príprave',
-      address: 'Francisciho 7, Levoča',
-      note: 'Online platba Stripe • Odhadované doručenie 25 min.'
-    },
-    {
-      id: 106,
-      time: '00:08',
-      customer: 'Peter Šoltés',
-      phone: '421232408736',
-      items: '1x Hawai',
-      channel: 'AI Hovor',
-      amount: 11.10,
-      status: 'Vybavená',
-      address: 'Sídlisko Pri Prameni 12, Levoča',
-      note: 'AI nočný príjem objednávky • Extra ananás (+1,50 €)'
-    },
-    {
-      id: 107,
-      time: '16:27',
-      customer: 'Michal Urban',
-      phone: '421232408736',
-      items: '1x Tonno',
-      channel: 'AI Hovor',
-      amount: 8.40,
-      status: 'Vybavená',
-      address: 'Baštová 5, Levoča',
-      note: 'AI asistent (hovor 31s) • Opakovaná obľúbená objednávka zákazníka'
-    },
-    {
-      id: 108,
-      time: '16:24',
-      customer: 'Zuzana Kráľová',
-      phone: '+421 903 882 119',
-      items: '1x Panchetta Gorgonzola, 1x Carbonara',
-      channel: 'AI Hovor',
-      amount: 21.80,
-      status: 'Vybavená',
-      address: 'Rozvoj 31, Levoča',
-      note: 'AI asistent (hovor 51s) • Rozvoz zdarma nad 20 €'
-    },
-    {
-      id: 109,
-      time: '16:08',
-      customer: 'Dávid Molnár',
-      phone: '421232408736',
-      items: '1x Tonno',
-      channel: 'AI Hovor',
-      amount: 8.40,
-      status: 'Vybavená',
-      address: 'Dlhá 11, Levoča',
-      note: 'AI asistent (hovor 27s) • Platba v hotovosti'
-    },
-    {
-      id: 110,
-      time: '15:42',
-      customer: 'Rezervácia stola • 6 osôb',
-      phone: '+421 948 310 504',
-      items: 'New Booking: Pi 19:30 • Salónik (narodeninová večera)',
-      channel: 'New Booking',
-      amount: 0.00,
-      status: 'Vybavená',
-      address: 'Prevádzka Námestie Majstra Pavla, Levoča',
-      note: 'Prijaté cez AI hlasového asistenta • Odoslaná WhatsApp vizitka s menu'
-    },
-    {
-      id: 111,
-      time: '14:23',
-      customer: 'Web zákazník',
-      phone: 'client:web-user-1796073015',
-      items: '1x Tonno',
-      channel: 'Web Online',
-      amount: 8.40,
-      status: 'Vybavená',
-      address: 'Námestie Majstra Pavla 42, Levoča',
-      note: 'Osobný odber na prevádzke • Vybavené za 14 minút'
-    },
-    {
-      id: 112,
-      time: '13:50',
-      customer: 'Simona Beňová',
-      phone: '+421 905 741 628',
-      items: '2x Prosciutto Parmigiano, 2x San Pellegrino',
-      channel: 'AI Hovor',
-      amount: 29.60,
-      status: 'Vybavená',
-      address: 'Rozvoj 6, Levoča',
-      note: 'AI asistent (hovor 48s) • Upsell: 2x nápoj (+5,80 €)'
-    },
-    {
-      id: 113,
-      time: '12:35',
-      customer: 'Róbert Kmeť',
-      phone: '+421 915 229 874',
-      items: '1x Milano Napoli, 1x Pepperoni',
-      channel: 'Web Online',
-      amount: 20.80,
-      status: 'Vybavená',
-      address: 'Nová 18, Levoča',
-      note: 'Obedové menu špička • Doručené za 28 minút'
-    },
-    {
-      id: 114,
-      time: '11:48',
-      customer: 'Katarína Horváthová',
-      phone: '+421 908 553 190',
-      items: '1x Quatro Formaggio, 1x Margarita',
-      channel: 'AI Hovor',
-      amount: 20.80,
-      status: 'Vybavená',
-      address: 'Francisciho 19, Levoča',
-      note: 'AI asistent (hovor 44s) • Požiadavka na nakrájanie na 8 trojuholníkov'
-    }
-  ];
-
-  let upcomingBookings = [
-    { name: 'Tomáš & 3 hostia', time: 'Dnes 18:30', badge: 'Stôl č. 4 • AI Hovor' },
-    { name: 'Ing. Petra Líšková (6 osôb)', time: 'Dnes 19:30', badge: 'Salónik • SMS Potvrdené' },
-    { name: 'Miroslav Danko (2 osoby)', time: 'Zajtra 12:30', badge: 'Terasa • Web Booking' },
-    { name: 'Firemný obed • SpišNet (8 osôb)', time: 'Pi 13:00', badge: 'VIP Stôl • AI Hovor' }
-  ];
-
-  /* ------------------------------------------------------------------------
-     All 14 Menu Pizzas from Telio Screenshots
-     ------------------------------------------------------------------------ */
-  let pizzasData = [
-    { id: 1, name: 'Margherita', price: 6.50, weight: '500g', orders30d: 68, desc: 'tomat, mozzarella, čerstvá bazalka' },
-    { id: 2, name: 'Hawaii', price: 7.90, weight: '500g', orders30d: 44, desc: 'tomat, mozzarella, šunka, ananás' },
-    { id: 3, name: 'Salami', price: 7.50, weight: '500g', orders30d: 51, desc: 'tomat, mozzarella, talianska saláma, oregano' },
-    { id: 4, name: 'Quattro Formaggi', price: 9.50, weight: '500g', orders30d: 39, desc: 'smotanový základ, mozzarella, gorgonzola, parmezán, eidam' },
-    { id: 5, name: 'Bresaola', price: 12.90, weight: '500g', orders30d: 26, desc: 'tomat, mozzarella, sušená hovädzia šunka Bresaola, rukola, sušené paradajky, parmezán' },
-    { id: 6, name: 'Prosciutto Parmigiano', price: 11.90, weight: '500g', orders30d: 47, desc: 'tomat, mozzarella, prosciutto crudo, rukola, cherry paradajky, hobliny parmezánu' },
-    { id: 7, name: 'Panchetta Gorgonzola', price: 10.90, weight: '500g', orders30d: 31, desc: 'smotanový základ, mozzarella, talianska slanina pancetta, gorgonzola, červená cibuľa' },
-    { id: 8, name: 'Pepperoni', price: 9.90, weight: '500g', orders30d: 53, desc: 'tomat, mozzarella, pikantná saláma pepperoni, jalapeno, oregano' },
-    { id: 9, name: 'Milano Napoli', price: 10.90, weight: '500g', orders30d: 29, desc: 'tomat, mozzarella fior di latte, saláma Milano, saláma Napoli, čerstvá bazalka' },
-    { id: 10, name: 'Ventricina', price: 12.90, weight: '500g', orders30d: 36, desc: 'tomat, mozzarella fior di latte, pikantná saláma Ventricina, chilli, červená cibuľa, oregano' },
-    { id: 11, name: 'Carbonara', price: 10.90, weight: '500g', orders30d: 24, desc: 'smotanový základ, mozzarella, slanina guanciale, syr pecorino, vajíčko, čierne korenie' },
-    { id: 12, name: 'Margarita', price: 8.90, weight: '500g', orders30d: 19, desc: 'paradajkový základ San Marzano, mozzarella fior di latte, čerstvá bazalka, extra panenský olivový olej' },
-    { id: 13, name: 'Quatro Formaggio', price: 11.90, weight: '500g', orders30d: 22, desc: 'smotanový základ, mozzarella fior di latte, gorgonzola, pecorino, parmezán Parmigiano Reggiano' },
-    { id: 14, name: 'Mortadella E Pistacio', price: 11.90, weight: '500g', orders30d: 33, desc: 'smotanový základ, pistáciové pesto, mozzarella fior di latte, talianska mortadella, drvené pistácie' }
-  ];
-
-  let currentPeriod = '30d';
-  let currentPage = 1;
-  const PAGE_SIZE = 7;
-  let expandedOrderId = null;
-
-  /* ------------------------------------------------------------------------
-     1. Render KPI Cards & Stacked Tiers & Sliders
-     ------------------------------------------------------------------------ */
-  function renderKPIs(periodKey) {
-    const d = PERIOD_DATA[periodKey];
-    document.getElementById('lblOrders').textContent = 'Objednávky ' + d.labelSuffix;
-    document.getElementById('lblRevenue').textContent = 'Obrat ' + d.labelSuffix;
-    document.getElementById('lblTopCust').textContent = 'Top zákazník ' + d.labelSuffix;
-    document.getElementById('lblUpsell').textContent = 'Upsell ' + d.labelSuffix + ' (AI)';
-
-    document.getElementById('kpiOrders').textContent = d.orders;
-    document.getElementById('kpiOrdersTrend').textContent = d.ordersTrend;
-    document.getElementById('kpiRevenue').textContent = d.revenue;
-    document.getElementById('kpiRevenueTrend').textContent = d.revenueTrend;
-    document.getElementById('kpiAvg').textContent = d.avg;
-    document.getElementById('lblAvgSub').textContent = d.avgSub;
-    document.getElementById('kpiAvgTrend').textContent = d.avgTrend;
-    document.getElementById('kpiTopCustomer').textContent = d.topCust;
-    document.getElementById('kpiTopCustomerOrders').textContent = d.topCustOrders;
-    document.getElementById('kpiUpsell').textContent = d.upsell;
-    document.getElementById('kpiUpsellTrend').textContent = d.upsellTrend;
-
-    document.getElementById('salesChartTitle').textContent = d.chartTitle;
-    document.getElementById('hourlySub').textContent = d.hourlySub;
-    document.getElementById('bestDayLabel').textContent = d.bestDay;
-
-    document.getElementById('tierVoiceRevenue').textContent = d.voiceRev;
-    document.getElementById('tierVoiceSub').textContent = d.voiceSub;
-    document.getElementById('tierBookingsCount').textContent = d.bookingsCount;
-    document.getElementById('tierBookingsSub').textContent = d.bookingsSub;
-    document.getElementById('tierSavedHours').textContent = d.savedHours;
-
-    // Channel badges
-    const [v, w, b, s] = d.channels;
-    document.getElementById('chVoicePct').textContent = v + '%';
-    document.getElementById('chWebPct').textContent = w + '%';
-    document.getElementById('chBookPct').textContent = b + '%';
-    document.getElementById('chSmsPct').textContent = s + '%';
-
-    // Sliders
-    d.sliders.forEach((pct, idx) => {
-      const n = idx + 1;
-      document.getElementById('slVal' + n).textContent = pct.toFixed(1).replace('.', ',') + '%';
-      document.getElementById('slBar' + n).style.width = pct + '%';
-    });
+  function showToast(msg) {
+    const el = document.getElementById('appToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
   /* ------------------------------------------------------------------------
-     2. Render Envato-Style Bar + Trend Line Chart (SVG)
+     14 Realistic Slovak Accounting Receipts & Invoices
+     (First 3 match the exact Money S3 Auto screenshots!)
      ------------------------------------------------------------------------ */
-  function renderDailySalesChart(periodKey) {
-    const svg = document.getElementById('dailySalesSvg');
-    const series = PERIOD_DATA[periodKey].salesSeries;
-    const W = 720;
-    const H = 245;
-    const padL = 46;
-    const padR = 18;
-    const padT = 18;
-    const padB = 34;
-    const plotW = W - padL - padR;
-    const plotH = H - padT - padB;
+  let docsData = [
+    {
+      id: 1,
+      docNum: '2553',
+      vs: '2553',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'MILK-AGRO, spol. s r.o.',
+      address: 'Čapajevova 36, 080 46 Prešov • Predajňa Levoča',
+      ico: '17147786',
+      dic: '2020518962',
+      icDph: 'SK2020518962',
+      dkp: '88820205189620041',
+      date: '18. 12. 2026',
+      time: '08:42:19',
+      payment: '', // Unknown -> requires confirmation!
+      vatRate: 19,
+      base: 2.13,
+      vat: 0.40,
+      total: 2.53,
+      status: 'review',
+      predkontacia: '',
+      suggestedPred: 'PV002',
+      clenenie: '',
+      suggestedClen: '21P R20_21',
+      okp: '9A4F8C12-7E31B409-55D219A4-C018E7B2-41F903D6',
+      uid: 'O-784A91F28C4147E39A1255D219A4C018',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'CITRONY II.TR', qty: 0.635, unit: 'kg', unitPrice: 3.98, vatRate: 19, base: 2.13, vat: 0.40, total: 2.53 }
+      ]
+    },
+    {
+      id: 2,
+      docNum: '400',
+      vs: '400',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Ondrej Dunčko',
+      address: 'Námestie Majstra Pavla 12, 054 01 Levoča',
+      ico: '37891425',
+      dic: '1045829104',
+      icDph: '',
+      dkp: '88810458291040001',
+      date: '18. 12. 2026',
+      time: '09:15:04',
+      payment: '',
+      vatRate: 0,
+      base: 2.00,
+      vat: 0.00,
+      total: 2.00,
+      status: 'review',
+      predkontacia: '',
+      suggestedPred: 'PV002',
+      clenenie: '',
+      suggestedClen: '21N_BEZ',
+      okp: '3C71E840-12AF904B-88E1204C-99A4B110-7D21E509',
+      uid: 'O-3C71E84012AF904B88E1204C99A4B110',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'PARKOVNÉ CENTRUM 2 HOD.', qty: 1, unit: 'ks', unitPrice: 2.00, vatRate: 0, base: 2.00, vat: 0.00, total: 2.00 }
+      ]
+    },
+    {
+      id: 3,
+      docNum: '9287',
+      vs: '9287',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Lidl Slovenská republika, s.r.o.',
+      address: 'Ružinovská 1E, Bratislava • Predajňa Spišská Nová Ves',
+      ico: '35793783',
+      dic: '2020279415',
+      icDph: 'SK2020279415',
+      dkp: '88820202794150214',
+      date: '17. 12. 2026',
+      time: '16:38:51',
+      payment: 'Platobná karta',
+      vatRate: 19,
+      base: 26.01,
+      vat: 4.94,
+      total: 30.95,
+      status: 'ready',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R20_21',
+      suggestedClen: '21P R20_21',
+      okp: '7F19D302-4B88C109-E42190AF-3180BC74-90E11A5C',
+      uid: 'O-7F19D3024B88C109E42190AF3180BC74',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'BELLAROM ZRNKOVÁ KÁVA 1KG', qty: 1, unit: 'ks', unitPrice: 14.99, vatRate: 19, base: 12.60, vat: 2.39, total: 14.99 },
+        { desc: 'MAGNESIA NEPERLIVÁ BALENIE 6×1,5L', qty: 1, unit: 'bal', unitPrice: 4.74, vatRate: 19, base: 3.98, vat: 0.76, total: 4.74 },
+        { desc: 'KUCHYNSKÉ UTIERKY XXL 4-VRSTV.', qty: 2, unit: 'ks', unitPrice: 3.49, vatRate: 23, base: 5.67, vat: 1.31, total: 6.98 },
+        { desc: 'MLIEKO TRVANLIVÉ 1,5% KARTÓN', qty: 4, unit: 'ks', unitPrice: 1.06, vatRate: 19, base: 3.76, vat: 0.48, total: 4.24 }
+      ]
+    },
+    {
+      id: 4,
+      docNum: '6412',
+      vs: '6412',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'OMV Slovensko, s.r.o.',
+      address: 'ČS OMV Poprad - Západ, Diaľnica D1',
+      ico: '31322832',
+      dic: '2020312498',
+      icDph: 'SK2020312498',
+      dkp: '88820203124980088',
+      date: '17. 12. 2026',
+      time: '11:20:12',
+      payment: 'Platobná karta',
+      vatRate: 23,
+      base: 52.68,
+      vat: 12.12,
+      total: 64.80,
+      status: 'ready',
+      predkontacia: 'PV014',
+      suggestedPred: 'PV014',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: '4E82C901-A9012B77-61D49E20-8B310F44-1290CE81',
+      uid: 'O-4E82C901A9012B7761D49E208B310F44',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'OMV DIESEL MAXXMOTION', qty: 39.51, unit: 'l', unitPrice: 1.64, vatRate: 23, base: 52.68, vat: 12.12, total: 64.80 }
+      ]
+    },
+    {
+      id: 5,
+      docNum: '1084',
+      vs: '1084',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'OBI Slovakia s.r.o.',
+      address: 'Svitská cesta 3, 058 01 Poprad',
+      ico: '47921088',
+      dic: '2024148821',
+      icDph: 'SK2024148821',
+      dkp: '88820241488210019',
+      date: '16. 12. 2026',
+      time: '14:09:33',
+      payment: '',
+      vatRate: 23,
+      base: 39.02,
+      vat: 8.98,
+      total: 48.00,
+      status: 'review',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: '1B90F432-77D20E18-4C91A830-5F02E117-83D1C904',
+      uid: 'O-1B90F43277D20E184C91A8305F02E117',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'LED PANEL STROPNÝ 24W NEUTRÁLNA', qty: 2, unit: 'ks', unitPrice: 19.50, vatRate: 23, base: 31.71, vat: 7.29, total: 39.00 },
+        { desc: 'PREDLŽOVACÍ KÁBEL 5M S PREPÄTÍM', qty: 1, unit: 'ks', unitPrice: 9.00, vatRate: 23, base: 7.31, vat: 1.69, total: 9.00 }
+      ]
+    },
+    {
+      id: 6,
+      docNum: '20268841',
+      vs: '20268841',
+      source: 'PDF OCR',
+      docType: 'Prijatá faktúra',
+      partner: 'Alza.sk s. r. o.',
+      address: 'Bottova 7, 811 09 Bratislava',
+      ico: '36562939',
+      dic: '2022184355',
+      icDph: 'SK2022184355',
+      dkp: 'FAKTÚRA-ONLINE',
+      date: '16. 12. 2026',
+      time: '10:04:00',
+      payment: 'Platobná karta',
+      vatRate: 23,
+      base: 73.09,
+      vat: 16.81,
+      total: 89.90,
+      status: 'ready',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: 'ALZA-OCR-VERIFIED-20268841',
+      uid: 'INV-SK2022184355-20268841',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'ALZAPOWER USB-C DOCK STATION 8v1', qty: 1, unit: 'ks', unitPrice: 69.90, vatRate: 23, base: 56.83, vat: 13.07, total: 69.90 },
+        { desc: 'KÁBEL HDMI 2.1 ULTRA HIGH SPEED 2M', qty: 2, unit: 'ks', unitPrice: 10.00, vatRate: 23, base: 16.26, vat: 3.74, total: 20.00 }
+      ]
+    },
+    {
+      id: 7,
+      docNum: '5190',
+      vs: '5190',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Slovenská pošta, a.s.',
+      address: 'Partizánska cesta 9, Banská Bystrica • Pošta Levoča 1',
+      ico: '36631124',
+      dic: '2021879959',
+      icDph: 'SK2021879959',
+      dkp: '88820218799590412',
+      date: '15. 12. 2026',
+      time: '13:18:45',
+      payment: '',
+      vatRate: 0,
+      base: 4.80,
+      vat: 0.00,
+      total: 4.80,
+      status: 'review',
+      predkontacia: 'PF102',
+      suggestedPred: 'PF102',
+      clenenie: '21N_BEZ',
+      suggestedClen: '21N_BEZ',
+      okp: '8D21A409-33F90E11-7C1209BA-45E1109F-22A8B301',
+      uid: 'O-8D21A40933F90E117C1209BA45E1109F',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'DOPORUČENÝ LIST 1. TRIEDA DO 500G', qty: 2, unit: 'ks', unitPrice: 2.40, vatRate: 0, base: 4.80, vat: 0.00, total: 4.80 }
+      ]
+    },
+    {
+      id: 8,
+      docNum: '3391',
+      vs: '3391',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Martinus, s.r.o.',
+      address: 'Obchodná 26, Bratislava • Kníhkupectvo Poprad Forum',
+      ico: '36391000',
+      dic: '2021621390',
+      icDph: 'SK2021621390',
+      dkp: '88820216213900012',
+      date: '15. 12. 2026',
+      time: '17:05:29',
+      payment: 'Platobná karta',
+      vatRate: 5,
+      base: 23.33,
+      vat: 1.17,
+      total: 24.50,
+      status: 'ready',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R20_21',
+      suggestedClen: '21P R20_21',
+      okp: '6A40E812-90B14C22-18D4E901-77F20A19-55C108E2',
+      uid: 'O-6A40E81290B14C2218D4E90177F20A19',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'DAŇOVÉ A ÚČTOVNÉ ZÁKONY 2026 (PORADCA)', qty: 1, unit: 'ks', unitPrice: 24.50, vatRate: 5, base: 23.33, vat: 1.17, total: 24.50 }
+      ]
+    },
+    {
+      id: 9,
+      docNum: '842019',
+      vs: '842019',
+      source: 'PDF OCR',
+      docType: 'Prijatá faktúra',
+      partner: 'Slovak Telekom, a.s.',
+      address: 'Bajkalská 28, 817 62 Bratislava',
+      ico: '35763469',
+      dic: '2020273893',
+      icDph: 'SK2020273893',
+      dkp: 'FAKTÚRA-TELEKOM',
+      date: '14. 12. 2026',
+      time: '07:30:00',
+      payment: 'Bankový prevod',
+      vatRate: 23,
+      base: 34.15,
+      vat: 7.85,
+      total: 42.00,
+      status: 'ready',
+      predkontacia: 'PF102',
+      suggestedPred: 'PF102',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: 'OCR-EXTRACTED-ST-842019',
+      uid: 'INV-SK2020273893-842019',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'BIZNIS PAUŠÁL + OPTICKÝ INTERNET PREVÁDZKA', qty: 1, unit: 'mes', unitPrice: 42.00, vatRate: 23, base: 34.15, vat: 7.85, total: 42.00 }
+      ]
+    },
+    {
+      id: 10,
+      docNum: '7741',
+      vs: '7741',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Tesco Stores SR, a.s.',
+      address: 'Cesta na Senec 2, Bratislava • Hypermarket Kežmarok',
+      ico: '31321828',
+      dic: '2020301140',
+      icDph: 'SK2020301140',
+      dkp: '88820203011400305',
+      date: '13. 12. 2026',
+      time: '15:44:10',
+      payment: 'Hotovosť',
+      vatRate: 23,
+      base: 15.00,
+      vat: 3.45,
+      total: 18.45,
+      status: 'ready',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: '5E19A744-80C31D02-92A4F108-64B20E91-10F48A33',
+      uid: 'O-5E19A74480C31D0292A4F10864B20E91',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'KANCELÁRSKY PAPIER A4 80G 5×500 LISTOV', qty: 1, unit: 'bal', unitPrice: 18.45, vatRate: 23, base: 15.00, vat: 3.45, total: 18.45 }
+      ]
+    },
+    {
+      id: 11,
+      docNum: '219',
+      vs: '219',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Kaviareň U Leva, s.r.o.',
+      address: 'Námestie Majstra Pavla 24, 054 01 Levoča',
+      ico: '50412890',
+      dic: '2120319480',
+      icDph: 'SK2120319480',
+      dkp: '88821203194800002',
+      date: '12. 12. 2026',
+      time: '10:52:08',
+      payment: 'Hotovosť',
+      vatRate: 19,
+      base: 12.27,
+      vat: 2.33,
+      total: 14.60,
+      status: 'ready',
+      predkontacia: 'PV021',
+      suggestedPred: 'PV021',
+      clenenie: '21N_BEZ',
+      suggestedClen: '21N_BEZ',
+      okp: '2F88C104-51A90E33-7D41B802-19E04C66-88A31F09',
+      uid: 'O-2F88C10451A90E337D41B80219E04C66',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'ESPRESSO LUNGO', qty: 4, unit: 'ks', unitPrice: 2.40, vatRate: 19, base: 8.07, vat: 1.53, total: 9.60 },
+        { desc: 'MINERÁLNA VODA BONAQUA 0,25L', qty: 2, unit: 'ks', unitPrice: 2.50, vatRate: 19, base: 4.20, vat: 0.80, total: 5.00 }
+      ]
+    },
+    {
+      id: 12,
+      docNum: '4902',
+      vs: '4902',
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'NAY a.s.',
+      address: 'Tuhovská 15, Bratislava • Elektrodom Poprad',
+      ico: '35739487',
+      dic: '2020272295',
+      icDph: 'SK2020272295',
+      dkp: '88820202722950054',
+      date: '11. 12. 2026',
+      time: '18:03:41',
+      payment: 'Platobná karta',
+      vatRate: 23,
+      base: 42.93,
+      vat: 9.87,
+      total: 52.80,
+      status: 'ready',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: '9C01E734-62B18D90-33A4F120-8E71C045-41D90B22',
+      uid: 'O-9C01E73462B18D9033A4F1208E71C045',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'LOGITECH MX ANYWHERE 3S BEZDRÔTOVÁ MYŠ', qty: 1, unit: 'ks', unitPrice: 52.80, vatRate: 23, base: 42.93, vat: 9.87, total: 52.80 }
+      ]
+    },
+    {
+      id: 13,
+      docNum: '9100452',
+      vs: '9100452',
+      source: 'PDF OCR',
+      docType: 'Prijatá faktúra',
+      partner: 'SPP, a.s. (Archivovaný mesiac)',
+      address: 'Mlynské nivy 44/a, 825 11 Bratislava',
+      ico: '35815256',
+      dic: '2020259802',
+      icDph: 'SK2020259802',
+      dkp: 'FAKTÚRA-ENERGIE',
+      date: '30. 11. 2026',
+      time: '08:00:00',
+      payment: 'Bankový prevod',
+      vatRate: 23,
+      base: 132.92,
+      vat: 30.57,
+      total: 163.49,
+      status: 'ready',
+      predkontacia: 'PF110',
+      suggestedPred: 'PF110',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: 'ARCHIVED-S3-EXPORTED',
+      uid: 'INV-SK2020259802-9100452',
+      archived: true,
+      testDoc: false,
+      items: [
+        { desc: 'DODÁVKA ZEMNÉHO PLYNU – ZÁLOHA 11/2026', qty: 1, unit: 'mes', unitPrice: 163.49, vatRate: 23, base: 132.92, vat: 30.57, total: 163.49 }
+      ]
+    },
+    {
+      id: 14,
+      docNum: 'TEST-01',
+      vs: '9999',
+      source: 'eKasa QR',
+      docType: 'Testovací doklad',
+      partner: 'DEMO Testovacia prevádzka s.r.o.',
+      address: 'Testovacia 1, 040 01 Košice',
+      ico: '12345678',
+      dic: '2020000001',
+      icDph: 'SK2020000001',
+      dkp: '88820200000010001',
+      date: '10. 12. 2026',
+      time: '12:00:00',
+      payment: 'Hotovosť',
+      vatRate: 23,
+      base: 0.98,
+      vat: 0.22,
+      total: 1.20,
+      status: 'ready',
+      predkontacia: 'PV002',
+      suggestedPred: 'PV002',
+      clenenie: '21P R02_03',
+      suggestedClen: '21P R02_03',
+      okp: 'DEMO-TEST-OKP-0001',
+      uid: 'O-DEMOTESTOKP000123456789',
+      archived: false,
+      testDoc: true,
+      items: [
+        { desc: 'TESTOVACIA POLOŽKA EKASA SANDBOX', qty: 1, unit: 'ks', unitPrice: 1.20, vatRate: 23, base: 0.98, vat: 0.22, total: 1.20 }
+      ]
+    }
+  ];
 
-    const maxRev = Math.max(...series.map(s => s.rev)) * 1.15;
-    const stepX = plotW / series.length;
-    const barW = Math.min(28, Math.max(14, stepX * 0.48));
+  let learnedRules = [
+    { vendor: 'MILK-AGRO, spol. s r.o.', ico: '17147786', pred: 'PV002', clen: '21P R20_21', hits: 18 },
+    { vendor: 'Lidl Slovenská republika, s.r.o.', ico: '35793783', pred: 'PV002', clen: '21P R20_21', hits: 34 },
+    { vendor: 'OMV Slovensko, s.r.o.', ico: '31322832', pred: 'PV014', clen: '21P R02_03', hits: 22 },
+    { vendor: 'Slovak Telekom, a.s.', ico: '35763469', pred: 'PF102', clen: '21P R02_03', hits: 12 },
+    { vendor: 'Alza.sk s. r. o.', ico: '36562939', pred: 'PV002', clen: '21P R02_03', hits: 9 }
+  ];
 
-    let html = '';
+  let currentStatusFilter = 'all';
+  let activeDocId = 1;
 
-    // Horizontal gridlines & Y labels
-    const ticks = 4;
-    for (let i = 0; i <= ticks; i++) {
-      const val = (maxRev / ticks) * (ticks - i);
-      const y = padT + (plotH / ticks) * i;
-      html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e7edf5" stroke-dasharray="4 4" stroke-width="1"/>`;
-      html += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="600" fill="#8796aa">${Math.round(val)} €</text>`;
+  /* ------------------------------------------------------------------------
+     Deterministic Crisp Vector QR Code Generator for Each eKasa UID
+     ------------------------------------------------------------------------ */
+  function generateQrSvg(seedStr) {
+    const size = 17;
+    let hash = 2166136261;
+    for (let i = 0; i < seedStr.length; i++) {
+      hash ^= seedStr.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
     }
 
-    // Bars (alternating Envato Deep Navy #13243a and Steel Slate #3b6394 for visual rhythm)
-    const linePoints = [];
-    series.forEach((pt, i) => {
-      const cx = padL + stepX * i + stepX / 2;
-      const barH = Math.max(6, (pt.rev / maxRev) * plotH);
-      const x = cx - barW / 2;
-      const y = padT + plotH - barH;
-      const fill = pt.rev >= maxRev * 0.72 ? '#13243a' : (i % 2 === 0 ? '#25466f' : '#567ba9');
-
-      linePoints.push({ x: cx, y: y - 8, pt });
-
-      html += `
-        <g class="sales-bar-group" data-idx="${i}" style="cursor:pointer;">
-          <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${fill}" opacity="0.93"></rect>
-          <text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7a8a9e">${pt.label}</text>
-        </g>
-      `;
-    });
-
-    // Trend polyline + nodes (Envato Data Analysis line overlay)
-    if (linePoints.length > 1) {
-      const poly = linePoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      html += `<polyline points="${poly}" fill="none" stroke="#13243a" stroke-width="2" stroke-opacity="0.45"/>`;
-      linePoints.forEach((p, idx) => {
-        html += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#ffffff" stroke="#13243a" stroke-width="2.2" data-idx="${idx}" class="sales-node" style="cursor:pointer;"/>`;
-      });
+    function isFinder(r, c) {
+      const topL = r < 5 && c < 5;
+      const topR = r < 5 && c >= size - 5;
+      const botL = r >= size - 5 && c < 5;
+      return topL || topR || botL;
     }
 
-    svg.innerHTML = html;
+    function finderBit(r, c, r0, c0) {
+      const lr = r - r0;
+      const lc = c - c0;
+      if (lr === 0 || lr === 4 || lc === 0 || lc === 4) return true;
+      if (lr === 2 && lc === 2) return true;
+      return false;
+    }
 
-    svg.querySelectorAll('[data-idx]').forEach(el => {
-      const idx = Number(el.getAttribute('data-idx'));
-      const item = series[idx];
-      el.addEventListener('mouseenter', evt => {
-        showTooltip(evt, `${item.label} • Obrat: ${formatEuro(item.rev)}<br/><span style="opacity:0.8;font-weight:600;">AI hovory: ${item.ai} objednávok</span>`);
-      });
-      el.addEventListener('mousemove', moveTooltip);
-      el.addEventListener('mouseleave', hideTooltip);
-    });
+    let rects = '';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        let on = false;
+        if (isFinder(r, c)) {
+          if (r < 5 && c < 5) on = finderBit(r, c, 0, 0);
+          else if (r < 5) on = finderBit(r, c, 0, size - 5);
+          else on = finderBit(r, c, size - 5, 0);
+        } else {
+          hash ^= (r * 31 + c * 17) & 0xff;
+          hash = Math.imul(hash, 16777619);
+          on = (hash >>> 3) % 2 === 0;
+        }
+        if (on) {
+          rects += `<rect x="${c * 4 + 4}" y="${r * 4 + 4}" width="3.7" height="3.7" rx="0.6" fill="#191825"/>`;
+        }
+      }
+    }
+    return `<svg viewBox="0 0 76 76" width="74" height="74" aria-label="eKasa QR kód">${rects}</svg>`;
   }
 
   /* ------------------------------------------------------------------------
-     3. Render Envato Stepped-Radius Nightingale Rose / Pie Chart
+     Summary Counters, Bottom Nav Badges & Operations Feed
      ------------------------------------------------------------------------ */
-  function renderChannelRose(periodKey) {
-    const svg = document.getElementById('channelRoseSvg');
-    const vals = PERIOD_DATA[periodKey].channels;
-    const labels = ['AI Hovor', 'Web Online', 'New Bookings', 'SMS Upsell'];
-    const colors = ['#13243a', '#25466f', '#4f75a4', '#9eb7d6'];
-    const radii = [86, 76, 68, 60]; // Stepped radius just like Envato "Cashflow" slide!
+  function updateSummaryAndBadges() {
+    const showArch = document.getElementById('chkArchived').checked;
+    const showTest = document.getElementById('chkTestDocs').checked;
 
-    const cx = 100;
-    const cy = 100;
-    const total = vals.reduce((a, b) => a + b, 0);
-    let startAngle = -Math.PI / 2;
-    let paths = '';
+    const pool = docsData.filter(d => (showArch || !d.archived) && (showTest || !d.testDoc));
+    const reviewDocs = pool.filter(d => d.status === 'review');
+    const readyDocs = pool.filter(d => d.status === 'ready');
 
-    vals.forEach((val, idx) => {
-      const sliceAngle = (val / total) * Math.PI * 2;
-      const endAngle = startAngle + sliceAngle;
-      const r = radii[idx];
+    const revSum = reviewDocs.reduce((acc, d) => acc + d.total, 0);
+    const rdySum = readyDocs.reduce((acc, d) => acc + d.total, 0);
 
-      const x1 = cx + r * Math.cos(startAngle);
-      const y1 = cy + r * Math.sin(startAngle);
-      const x2 = cx + r * Math.cos(endAngle);
-      const y2 = cy + r * Math.sin(endAngle);
-      const largeArc = sliceAngle > Math.PI ? 1 : 0;
+    document.getElementById('sumReviewEur').textContent = fmtEur(revSum);
+    document.getElementById('sumReviewCount').textContent =
+      `${reviewDocs.length} ${reviewDocs.length === 1 ? 'doklad čaká' : (reviewDocs.length >= 2 && reviewDocs.length <= 4 ? 'doklady čakajú' : 'dokladov čaká')}`;
 
-      const d = [
-        `M ${cx} ${cy}`,
-        `L ${x1.toFixed(2)} ${y1.toFixed(2)}`,
-        `A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`,
-        'Z'
-      ].join(' ');
+    document.getElementById('sumReadyEur').textContent = fmtEur(rdySum);
+    document.getElementById('sumReadyCount').textContent = `${readyDocs.length} dokladov do S3`;
 
-      const midAngle = startAngle + sliceAngle / 2;
-      const labelR = r * 0.62;
-      const lx = cx + labelR * Math.cos(midAngle);
-      const ly = cy + labelR * Math.sin(midAngle);
-      const textColor = idx === 3 ? '#13243a' : '#ffffff';
+    document.getElementById('navBadgeReview').textContent = String(reviewDocs.length);
+    document.getElementById('navBadgeReview').style.display = reviewDocs.length > 0 ? 'inline-block' : 'none';
+    document.getElementById('navBadgeReady').textContent = String(readyDocs.length);
 
-      paths += `
-        <g class="rose-slice" data-idx="${idx}" style="cursor:pointer;">
-          <path d="${d}" fill="${colors[idx]}" stroke="#ffffff" stroke-width="2.5"></path>
-          ${val >= 10 ? `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${textColor}">${val}%</text>` : ''}
-        </g>
-      `;
+    document.querySelector('[data-status-filter="all"]').textContent = `Všetky (${pool.length})`;
+    document.querySelector('[data-status-filter="review"]').textContent = `Na kontrolu (${reviewDocs.length})`;
+    document.querySelector('[data-status-filter="ready"]').textContent = `Do S3 (${readyDocs.length})`;
 
-      startAngle = endAngle;
-    });
+    document.getElementById('cardFilterReview').classList.toggle('active-filter', currentStatusFilter === 'review');
+    document.getElementById('cardFilterReady').classList.toggle('active-filter', currentStatusFilter === 'ready');
 
-    svg.innerHTML = paths;
-    svg.querySelectorAll('.rose-slice').forEach(el => {
-      const i = Number(el.getAttribute('data-idx'));
-      el.addEventListener('mouseenter', evt => {
-        showTooltip(evt, `${labels[i]}: ${vals[i]}% podiel`);
-      });
-      el.addEventListener('mousemove', moveTooltip);
-      el.addEventListener('mouseleave', hideTooltip);
-    });
+    renderXmlExportScreen(readyDocs);
   }
 
-  /* ------------------------------------------------------------------------
-     4. Render 4-Column Mini Donut Rings (Envato "HR KPI" Slide Style)
-     ------------------------------------------------------------------------ */
-  function renderMiniDonuts(periodKey) {
-    const container = document.getElementById('miniDonutsRow');
-    const items = PERIOD_DATA[periodKey].donuts;
-    const r = 38;
-    const circ = 2 * Math.PI * r;
+  function renderDocsFeed() {
+    updateSummaryAndBadges();
 
-    container.innerHTML = items
-      .map(item => {
-        const dash = ((item.pct / 100) * circ).toFixed(1);
+    const q = (document.getElementById('docSearchInput').value || '').trim().toLowerCase();
+    const showArch = document.getElementById('chkArchived').checked;
+    const showTest = document.getElementById('chkTestDocs').checked;
+
+    const filtered = docsData.filter(d => {
+      if (!showArch && d.archived) return false;
+      if (!showTest && d.testDoc) return false;
+      if (currentStatusFilter !== 'all' && d.status !== currentStatusFilter) return false;
+      if (!q) return true;
+      return (
+        d.partner.toLowerCase().includes(q) ||
+        d.docNum.toLowerCase().includes(q) ||
+        d.vs.toLowerCase().includes(q) ||
+        d.ico.toLowerCase().includes(q) ||
+        d.uid.toLowerCase().includes(q)
+      );
+    });
+
+    document.getElementById('visibleDocsCount').textContent = String(filtered.length);
+    const list = document.getElementById('docsFeedList');
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="form-card" style="text-align:center; padding: 26px; color: var(--text-muted); font-size: 0.85rem;">Žiadne doklady nezodpovedajú filtru.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered
+      .map(doc => {
+        const isRev = doc.status === 'review';
+        const statusLabel = isRev ? 'Vyžaduje kontrolu' : 'XML pripravené';
+        const statusCls = isRev ? 'review' : 'ready';
+        const srcCls = doc.source === 'PDF OCR' ? 'pdf' : '';
+        const predInfo = doc.predkontacia ? ` • <strong>${doc.predkontacia}</strong>` : '';
+
         return `
-          <article class="card mini-donut-card">
-            <div class="mini-donut-title">${item.title}</div>
-            <div class="mini-donut-sub">${item.sub}</div>
-            <div class="ring-wrap">
-              <svg viewBox="0 0 98 98">
-                <circle cx="49" cy="49" r="${r}" fill="none" stroke="#e8eff8" stroke-width="11"></circle>
-                <circle cx="49" cy="49" r="${r}" fill="none" stroke="${item.color}" stroke-width="11"
-                  stroke-linecap="round" stroke-dasharray="${dash} ${circ.toFixed(1)}"></circle>
-              </svg>
-              <div class="ring-center">${item.pct}%</div>
+          <article class="doc-card ${isRev ? 'needs-review' : 'xml-ready'}" data-open-doc="${doc.id}">
+            <div class="doc-row-top">
+              <div class="doc-id-group">
+                <span class="doc-number">${doc.docNum}</span>
+                <span class="source-tag ${srcCls}">${doc.source}</span>
+              </div>
+              <span class="doc-amount">${fmtEur(doc.total)}</span>
+            </div>
+
+            <h3 class="doc-partner">${doc.partner}</h3>
+            <div class="doc-submeta">
+              <span>${doc.docType}</span>
+              <span>•</span>
+              <span>${doc.date}</span>
+              <span>${predInfo}</span>
+            </div>
+
+            <div class="doc-row-bottom">
+              <span class="status-pill ${statusCls}">${statusLabel}</span>
+              <button type="button" class="receipt-preview-chip" data-open-blocek="${doc.id}">
+                🧾 Bloček &amp; detail
+              </button>
             </div>
           </article>
         `;
       })
       .join('');
-  }
 
-  /* ------------------------------------------------------------------------
-     5. Render Hourly Orders Heatmap (Po-Ne x 10:00-22:00)
-     ------------------------------------------------------------------------ */
-  function renderHourlyHeatmap(periodKey) {
-    const grid = document.getElementById('hourlyHeatmapGrid');
-    const scale = PERIOD_DATA[periodKey].heatmapScale;
-
-    let html = '<div></div>';
-    HOURS_HEADER.forEach(h => {
-      html += `<div class="hm-hour-label">${h}</div>`;
-    });
-
-    BASE_HOURLY_MATRIX.forEach(row => {
-      html += `<div class="hm-day-label">${row.day}</div>`;
-      row.vals.forEach((baseVal, hIdx) => {
-        const v = Math.round(baseVal * scale);
-        let lvl = 0;
-        if (v >= 14) lvl = 4;
-        else if (v >= 8) lvl = 3;
-        else if (v >= 4) lvl = 2;
-        else if (v >= 1) lvl = 1;
-
-        html += `<div class="hm-cell hm-lvl-${lvl}" data-day="${row.day}" data-hour="${HOURS_HEADER[hIdx]}" data-val="${v}">${v > 0 ? v : ''}</div>`;
+    list.querySelectorAll('[data-open-doc]').forEach(card => {
+      card.addEventListener('click', evt => {
+        const id = Number(card.getAttribute('data-open-doc'));
+        const preferForm = evt.target.closest('.status-pill.review');
+        openDocumentDetail(id, preferForm ? 'udaje' : 'blocek');
       });
-    });
-
-    grid.innerHTML = html;
-
-    grid.querySelectorAll('.hm-cell').forEach(cell => {
-      cell.addEventListener('mouseenter', evt => {
-        const day = cell.getAttribute('data-day');
-        const hour = cell.getAttribute('data-hour');
-        const val = cell.getAttribute('data-val');
-        showTooltip(evt, `${day} ${hour} • ${val} objednávok`);
-      });
-      cell.addEventListener('mousemove', moveTooltip);
-      cell.addEventListener('mouseleave', hideTooltip);
     });
   }
 
   /* ------------------------------------------------------------------------
-     6. Render Levoča Delivery Street Heatmap
+     Render Gorgeous Tactile Slovak eKasa Thermal Receipt ("Digitálny bloček")
      ------------------------------------------------------------------------ */
-  function renderLevocaMap(periodKey) {
-    const container = document.getElementById('levocaPinsContainer');
-    const streets = PERIOD_DATA[periodKey].streets;
-
-    document.getElementById('mapTotalLoc').textContent = String(streets.length);
-    document.getElementById('mapTopLoc').textContent = streets[0].name;
-
-    container.innerHTML = streets
-      .map((st, idx) => `
-        <div class="map-hotspot ${st.level}" style="left: ${st.x}%; top: ${st.y}%;" data-idx="${idx}">
-          <span class="hotspot-tag">${st.name} <strong>${st.count}×</strong></span>
-          <span class="hotspot-pulse"></span>
-        </div>
-      `)
+  function renderThermalReceipt(doc) {
+    const container = document.getElementById('thermalReceiptContainer');
+    const initials = doc.partner
+      .split(/[\s,.-]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(w => w[0].toUpperCase())
       .join('');
 
-    container.querySelectorAll('.map-hotspot').forEach(pin => {
-      const st = streets[Number(pin.getAttribute('data-idx'))];
-      pin.addEventListener('mouseenter', evt => {
-        showTooltip(evt, `Ulica ${st.name}, Levoča<br/><span style="opacity:0.82;">Počet rozvozov: ${st.count}×</span>`);
-      });
-      pin.addEventListener('mousemove', moveTooltip);
-      pin.addEventListener('mouseleave', hideTooltip);
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     7. Render Orders & Bookings Table with Search, Filter, Expand & Pagination
-     ------------------------------------------------------------------------ */
-  function getFilteredOrders() {
-    const q = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
-    const status = document.getElementById('orderStatusFilter').value;
-
-    return ordersData.filter(o => {
-      const matchesStatus = status === 'all' || o.status === status;
-      const matchesQuery =
-        !q ||
-        o.customer.toLowerCase().includes(q) ||
-        o.phone.toLowerCase().includes(q) ||
-        o.items.toLowerCase().includes(q) ||
-        o.address.toLowerCase().includes(q) ||
-        o.channel.toLowerCase().includes(q);
-      return matchesStatus && matchesQuery;
-    });
-  }
-
-  function statusClass(status) {
-    if (status === 'Na rozvoze') return 'rozvoz';
-    if (status === 'V príprave') return 'priprava';
-    return 'vybavena';
-  }
-
-  function renderOrdersTable() {
-    const tbody = document.getElementById('ordersTableBody');
-    const pagination = document.getElementById('ordersPagination');
-    const filtered = getFilteredOrders();
-
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-    if (currentPage > totalPages) currentPage = totalPages;
-
-    const start = (currentPage - 1) * PAGE_SIZE;
-    const pageItems = filtered.slice(start, start + PAGE_SIZE);
-
-    document.getElementById('ordersCountLabel').textContent =
-      `Zobrazujem ${pageItems.length} z ${filtered.length} záznamov`;
-
-    if (pageItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 28px; color: var(--text-muted);">Žiadne objednávky pre zvolený filter.</td></tr>`;
-    } else {
-      tbody.innerHTML = pageItems
-        .map(order => {
-          const isExp = expandedOrderId === order.id;
-          const amountStr = order.amount > 0 ? formatEuro(order.amount) : 'Rezervácia';
-          return `
-            <tr class="order-row ${isExp ? 'expanded' : ''}" data-order-id="${order.id}">
-              <td class="order-time">${order.time}</td>
-              <td>
-                <div class="customer-cell">
-                  <span class="customer-name">${order.customer}</span>
-                  <span class="customer-phone">${order.phone}</span>
-                </div>
-              </td>
-              <td class="pizza-items">${order.items}</td>
-              <td><span class="channel-tag">${order.channel}</span></td>
-              <td class="order-price">${amountStr}</td>
-              <td><span class="status-badge ${statusClass(order.status)}">${order.status}</span></td>
-              <td style="text-align:right;"><span class="expand-chevron">▾</span></td>
-            </tr>
-            ${
-              isExp
-                ? `<tr class="order-detail-row">
-                     <td colspan="7">
-                       <div class="detail-flex">
-                         <span><strong>Adresa / Stôl:</strong> ${order.address}</span>
-                         <span><strong>Detail AI systému:</strong> ${order.note}</span>
-                       </div>
-                     </td>
-                   </tr>`
-                : ''
-            }
-          `;
-        })
-        .join('');
-    }
-
-    tbody.querySelectorAll('.order-row').forEach(row => {
-      row.addEventListener('click', () => {
-        const id = Number(row.getAttribute('data-order-id'));
-        expandedOrderId = expandedOrderId === id ? null : id;
-        renderOrdersTable();
-      });
-    });
-
-    // Pagination buttons
-    let pagHtml = `<button class="page-btn" type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>Predošlé</button>`;
-    for (let p = 1; p <= totalPages; p++) {
-      pagHtml += `<button class="page-btn ${p === currentPage ? 'active' : ''}" type="button" data-page="${p}">${p}</button>`;
-    }
-    pagHtml += `<button class="page-btn" type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Ďalšie</button>`;
-    pagination.innerHTML = pagHtml;
-
-    pagination.querySelectorAll('.page-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.disabled) return;
-        currentPage = Number(btn.getAttribute('data-page'));
-        renderOrdersTable();
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     8. Render All 14 Pizza Menu Cards + Edit / Add / Delete Interactions
-     ------------------------------------------------------------------------ */
-  function renderPizzaMenu() {
-    const grid = document.getElementById('pizzaMenuGrid');
-    grid.innerHTML = pizzasData
+    const itemsHtml = doc.items
       .map(
-        p => `
-        <article class="card pizza-card">
-          <div>
-            <div class="pizza-head">
-              <h3 class="pizza-name">${p.name}</h3>
-              <span class="pizza-price">${formatEuro(p.price)}</span>
-            </div>
-            <div class="pizza-badges-row">
-              <span class="weight-pill">${p.weight}</span>
-              <span class="orders-count-pill">${p.orders30d}× za 30 dní</span>
-            </div>
-            <p class="pizza-ingredients" style="margin-top: 12px;">${p.desc}</p>
+        it => `
+        <div class="rcp-item">
+          <div class="rcp-item-name">
+            <span>${it.desc}</span>
+            <span>${fmtEur(it.total)}</span>
           </div>
-
-          <div class="pizza-actions">
-            <button class="btn-icon-del" type="button" data-del-id="${p.id}" title="Odstrániť položku" aria-label="Odstrániť ${p.name}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6M14 11v6"></path>
-              </svg>
-            </button>
-            <button class="btn-edit" type="button" data-edit-id="${p.id}">Upraviť</button>
+          <div class="rcp-item-calc">
+            <span>${String(it.qty).replace('.', ',')} ${it.unit || 'ks'} × ${fmtEur(it.unitPrice || it.total / (it.qty || 1))}</span>
+            <span>DPH ${it.vatRate}%</span>
           </div>
-        </article>
-      `
-      )
-      .join('');
-
-    grid.querySelectorAll('[data-edit-id]').forEach(btn => {
-      btn.addEventListener('click', () => openPizzaModal(Number(btn.getAttribute('data-edit-id'))));
-    });
-
-    grid.querySelectorAll('[data-del-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = Number(btn.getAttribute('data-del-id'));
-        pizzasData = pizzasData.filter(item => item.id !== id);
-        renderPizzaMenu();
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     9. Modals: Pizza Add/Edit & New Bookings System
-     ------------------------------------------------------------------------ */
-  const pizzaModal = document.getElementById('pizzaModal');
-  const bookingModal = document.getElementById('bookingModal');
-
-  function openPizzaModal(editId) {
-    const titleEl = document.getElementById('pizzaModalTitle');
-    const idInput = document.getElementById('pizzaEditId');
-    const nameInput = document.getElementById('pizzaNameInput');
-    const priceInput = document.getElementById('pizzaPriceInput');
-    const weightInput = document.getElementById('pizzaWeightInput');
-    const descInput = document.getElementById('pizzaDescInput');
-
-    if (editId) {
-      const item = pizzasData.find(p => p.id === editId);
-      if (!item) return;
-      titleEl.innerHTML = 'Upraviť <span class="accent">Položku</span>';
-      idInput.value = String(item.id);
-      nameInput.value = item.name;
-      priceInput.value = item.price.toFixed(2);
-      weightInput.value = item.weight;
-      descInput.value = item.desc;
-    } else {
-      titleEl.innerHTML = 'Pridať <span class="accent">Novú Položku</span>';
-      idInput.value = '';
-      nameInput.value = '';
-      priceInput.value = '9.90';
-      weightInput.value = '500g';
-      descInput.value = '';
-    }
-    pizzaModal.classList.add('open');
-  }
-
-  document.getElementById('addPizzaBtn').addEventListener('click', () => openPizzaModal(null));
-  document.getElementById('closePizzaModalBtn').addEventListener('click', () => pizzaModal.classList.remove('open'));
-
-  document.getElementById('pizzaForm').addEventListener('submit', evt => {
-    evt.preventDefault();
-    const editId = Number(document.getElementById('pizzaEditId').value);
-    const name = document.getElementById('pizzaNameInput').value.trim();
-    const price = parseFloat(document.getElementById('pizzaPriceInput').value) || 0;
-    const weight = document.getElementById('pizzaWeightInput').value.trim() || '500g';
-    const desc = document.getElementById('pizzaDescInput').value.trim();
-
-    if (editId) {
-      pizzasData = pizzasData.map(p => (p.id === editId ? { ...p, name, price, weight, desc } : p));
-    } else {
-      const nextId = pizzasData.reduce((m, p) => Math.max(m, p.id), 0) + 1;
-      pizzasData.unshift({ id: nextId, name, price, weight, orders30d: 1, desc });
-    }
-    pizzaModal.classList.remove('open');
-    renderPizzaMenu();
-  });
-
-  function renderUpcomingBookingsModal() {
-    const list = document.getElementById('upcomingBookingsList');
-    list.innerHTML = upcomingBookings
-      .map(
-        b => `
-        <div class="pill-row">
-          <span class="pill-row-left"><span class="pill-chevron">›</span> ${b.name} <span style="color:var(--text-muted);font-weight:600;">(${b.time})</span></span>
-          <span class="pill-badge">${b.badge}</span>
         </div>
       `
       )
       .join('');
+
+    const payText = doc.payment || '⚠ Neznámy (vyžaduje potvrdenie)';
+
+    container.innerHTML = `
+      <div style="text-align:center;">
+        <span class="rcp-verified-ribbon">✓ Overené cez Finančnú správu eKasa</span>
+      </div>
+
+      <div class="rcp-header">
+        <div class="rcp-merchant-badge">${initials}</div>
+        <h3 class="rcp-merchant-name">${doc.partner}</h3>
+        <p class="rcp-address">${doc.address}</p>
+        <div class="rcp-tax-ids">
+          <span>IČO: ${doc.ico}</span>
+          <span>DIČ: ${doc.dic || '—'}</span>
+          ${doc.icDph ? `<span>IČ DPH: ${doc.icDph}</span>` : '<span>Neplatiteľ DPH</span>'}
+        </div>
+      </div>
+
+      <div class="rcp-meta-strip">
+        <span>Doklad: <strong>#${doc.docNum}</strong></span>
+        <span>${doc.date} ${doc.time}</span>
+      </div>
+
+      <div class="rcp-items-list">
+        ${itemsHtml}
+      </div>
+
+      <div class="rcp-total-block">
+        <div class="rcp-total-line">
+          <span>CELKOM K ÚHRADE</span>
+          <span>${fmtEur(doc.total)}</span>
+        </div>
+        <div class="rcp-payment-line">
+          <span>Spôsob úhrady:</span>
+          <span style="color: ${doc.payment ? '#191825' : '#c82847'}; font-weight: 800;">${payText}</span>
+        </div>
+      </div>
+
+      <table class="rcp-vat-table" aria-label="Rozpis DPH">
+        <thead>
+          <tr>
+            <th>Sadzba</th>
+            <th>Základ</th>
+            <th>DPH</th>
+            <th>Spolu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>${doc.vatRate} %</td>
+            <td>${fmtEur(doc.base)}</td>
+            <td>${fmtEur(doc.vat)}</td>
+            <td><strong>${fmtEur(doc.total)}</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="rcp-ekasa-footer">
+        <div class="ekasa-qr-box">
+          ${generateQrSvg(doc.uid + doc.docNum)}
+          <div class="ekasa-qr-caption">OVERTE DOKLAD</div>
+        </div>
+        <div class="ekasa-codes">
+          <div><strong>DKP:</strong> ${doc.dkp}</div>
+          <div><strong>OKP:</strong> ${doc.okp.slice(0, 27)}...</div>
+          <div><strong>UID:</strong> ${doc.uid}</div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('rcpPredkontaciaChip').textContent =
+      doc.predkontacia || `Návrh: ${doc.suggestedPred}`;
+    document.getElementById('rcpClenenieChip').textContent =
+      doc.clenenie || `Návrh: ${doc.suggestedClen}`;
   }
-
-  document.getElementById('openBookingModalBtn').addEventListener('click', () => {
-    renderUpcomingBookingsModal();
-    bookingModal.classList.add('open');
-  });
-
-  document.getElementById('closeBookingModalBtn').addEventListener('click', () => {
-    bookingModal.classList.remove('open');
-  });
-
-  document.getElementById('newBookingForm').addEventListener('submit', evt => {
-    evt.preventDefault();
-    const name = document.getElementById('bkName').value.trim();
-    const time = document.getElementById('bkTime').value.trim();
-    const guests = Number(document.getElementById('bkGuests').value) || 2;
-
-    upcomingBookings.unshift({
-      name: `${name} (${guests} os.)`,
-      time: `Dnes ${time}`,
-      badge: 'Nová • Potvrdená'
-    });
-
-    ordersData.unshift({
-      id: Date.now(),
-      time: time,
-      customer: `Rezervácia • ${name}`,
-      phone: `${guests} osôb`,
-      items: `New Booking: Dnes ${time} • Rezervácia stola pre ${guests} hostí`,
-      channel: 'New Booking',
-      amount: 0,
-      status: 'Vybavená',
-      address: 'Prevádzka Námestie Majstra Pavla, Levoča',
-      note: 'Vytvorené manuálne v dashboarde • SMS potvrdenie odoslané'
-    });
-
-    document.getElementById('bkName').value = '';
-    renderUpcomingBookingsModal();
-    currentPage = 1;
-    renderOrdersTable();
-  });
-
-  [pizzaModal, bookingModal].forEach(modal => {
-    modal.addEventListener('click', evt => {
-      if (evt.target === modal) modal.classList.remove('open');
-    });
-  });
 
   /* ------------------------------------------------------------------------
-     10. Global Period Sync, Section Tabs & Live Clock
+     Open Detail Screen & Populate Accounting Form
      ------------------------------------------------------------------------ */
-  function setPeriod(periodKey) {
-    currentPeriod = periodKey;
-
-    document.querySelectorAll('[data-period]').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-period') === periodKey);
+  function setDetailTab(tabName) {
+    document.querySelectorAll('.detail-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-det-tab') === tabName);
     });
-
-    renderKPIs(periodKey);
-    renderDailySalesChart(periodKey);
-    renderChannelRose(periodKey);
-    renderMiniDonuts(periodKey);
-    renderHourlyHeatmap(periodKey);
-    renderLevocaMap(periodKey);
+    document.getElementById('paneBlocek').classList.toggle('active', tabName === 'blocek');
+    document.getElementById('paneUdaje').classList.toggle('active', tabName === 'udaje');
   }
 
-  document.querySelectorAll('[data-period]').forEach(btn => {
-    btn.addEventListener('click', () => setPeriod(btn.getAttribute('data-period')));
+  function updatePaymentWarningUI(paymentVal) {
+    const sel = document.getElementById('fPayment');
+    const warn = document.getElementById('fPaymentWarn');
+    const missing = !paymentVal;
+    sel.classList.toggle('needs-confirm', missing);
+    warn.style.display = missing ? 'block' : 'none';
+
+    document.querySelectorAll('[data-set-pay]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-set-pay') === paymentVal);
+    });
+  }
+
+  function renderFormLineItems(doc) {
+    const box = document.getElementById('formItemsContainer');
+    box.innerHTML = doc.items
+      .map(
+        (it, idx) => `
+        <div class="line-item-box">
+          <div class="f-group" style="margin-bottom: 8px;">
+            <label class="f-label">Položka #${idx + 1} – Popis</label>
+            <input type="text" class="f-input item-desc-in" data-idx="${idx}" value="${it.desc}" />
+          </div>
+          <div class="f-grid-2">
+            <div>
+              <label class="f-label">Množstvo (${it.unit || 'ks'})</label>
+              <input type="number" step="0.001" class="f-input item-qty-in" data-idx="${idx}" value="${it.qty}" />
+            </div>
+            <div>
+              <label class="f-label">Spolu s DPH (€)</label>
+              <input type="number" step="0.01" class="f-input item-tot-in" data-idx="${idx}" value="${it.total.toFixed(2)}" />
+            </div>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+
+    box.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const i = Number(inp.getAttribute('data-idx'));
+        const item = doc.items[i];
+        if (!item) return;
+        if (inp.classList.contains('item-desc-in')) item.desc = inp.value;
+        if (inp.classList.contains('item-qty-in')) item.qty = parseFloat(inp.value) || 1;
+        if (inp.classList.contains('item-tot-in')) {
+          item.total = parseFloat(inp.value) || 0;
+          item.unitPrice = item.total / (item.qty || 1);
+          recalcDocTotalsFromItems(doc);
+        }
+        renderThermalReceipt(doc);
+      });
+    });
+  }
+
+  function recalcDocTotalsFromItems(doc) {
+    const sumTotal = doc.items.reduce((s, it) => s + Number(it.total || 0), 0);
+    const rate = Number(document.getElementById('fVatRate').value || doc.vatRate || 0);
+    const base = rate > 0 ? sumTotal / (1 + rate / 100) : sumTotal;
+    const vat = sumTotal - base;
+
+    doc.total = Number(sumTotal.toFixed(2));
+    doc.base = Number(base.toFixed(2));
+    doc.vat = Number(vat.toFixed(2));
+    doc.vatRate = rate;
+
+    document.getElementById('fTotal').value = doc.total.toFixed(2);
+    document.getElementById('fBase').value = doc.base.toFixed(2);
+    document.getElementById('fVat').value = doc.vat.toFixed(2);
+    document.getElementById('detSubtitle').textContent = `${doc.partner} • ${fmtEur(doc.total)}`;
+  }
+
+  function openDocumentDetail(docId, initialTab) {
+    const doc = docsData.find(d => d.id === docId);
+    if (!doc) return;
+    activeDocId = docId;
+
+    document.getElementById('detTitle').textContent = `Doklad ${doc.docNum}`;
+    document.getElementById('detSubtitle').textContent = `${doc.partner} • ${fmtEur(doc.total)}`;
+
+    const badge = document.getElementById('detStatusBadge');
+    badge.textContent = doc.status === 'review' ? 'Na kontrolu' : 'XML pripravené';
+    badge.className = 'status-pill ' + (doc.status === 'review' ? 'review' : 'ready');
+
+    // Fill Form
+    document.getElementById('fPartner').value = doc.partner;
+    document.getElementById('fIco').value = doc.ico;
+    document.getElementById('fIcDph').value = doc.icDph;
+    document.getElementById('fDocNum').value = doc.docNum;
+    document.getElementById('fVs').value = doc.vs;
+    document.getElementById('fDate').value = doc.date;
+    document.getElementById('fPayment').value = doc.payment;
+    document.getElementById('fBase').value = doc.base.toFixed(2);
+    document.getElementById('fVatRate').value = String(doc.vatRate);
+    document.getElementById('fVat').value = doc.vat.toFixed(2);
+    document.getElementById('fTotal').value = doc.total.toFixed(2);
+    document.getElementById('fPredkontacia').value = doc.predkontacia;
+    document.getElementById('fClenenie').value = doc.clenenie;
+
+    document.getElementById('btnApplySuggestedPred').textContent = doc.suggestedPred || 'PV002';
+    document.getElementById('btnApplySuggestedClen').textContent = doc.suggestedClen || '21P R20_21';
+
+    updatePaymentWarningUI(doc.payment);
+    renderFormLineItems(doc);
+    renderThermalReceipt(doc);
+
+    switchMainScreen('screenDetail');
+    setDetailTab(initialTab || 'blocek');
+    document.getElementById('appScrollBody').scrollTop = 0;
+  }
+
+  /* Live sync form edits -> Digital Receipt */
+  ['fPartner', 'fIco', 'fIcDph', 'fDocNum', 'fVs', 'fDate', 'fPayment', 'fVatRate', 'fTotal', 'fPredkontacia', 'fClenenie'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const doc = docsData.find(d => d.id === activeDocId);
+      if (!doc) return;
+      doc.partner = document.getElementById('fPartner').value;
+      doc.ico = document.getElementById('fIco').value;
+      doc.icDph = document.getElementById('fIcDph').value;
+      doc.docNum = document.getElementById('fDocNum').value;
+      doc.vs = document.getElementById('fVs').value;
+      doc.date = document.getElementById('fDate').value;
+      doc.payment = document.getElementById('fPayment').value;
+      doc.predkontacia = document.getElementById('fPredkontacia').value;
+      doc.clenenie = document.getElementById('fClenenie').value;
+
+      if (id === 'fTotal' || id === 'fVatRate') {
+        const tot = parseFloat(document.getElementById('fTotal').value) || 0;
+        const rate = Number(document.getElementById('fVatRate').value) || 0;
+        doc.total = tot;
+        doc.vatRate = rate;
+        doc.base = Number((rate > 0 ? tot / (1 + rate / 100) : tot).toFixed(2));
+        doc.vat = Number((tot - doc.base).toFixed(2));
+        document.getElementById('fBase').value = doc.base.toFixed(2);
+        document.getElementById('fVat').value = doc.vat.toFixed(2);
+      }
+
+      updatePaymentWarningUI(doc.payment);
+      renderThermalReceipt(doc);
+    });
   });
 
-  document.querySelectorAll('.tab-btn[data-view]').forEach(btn => {
+  document.querySelectorAll('[data-set-pay]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const view = btn.getAttribute('data-view');
-      document.querySelectorAll('.tab-btn[data-view]').forEach(b => b.classList.toggle('active', b === btn));
-
-      document.querySelectorAll('[data-section]').forEach(sec => {
-        const secType = sec.getAttribute('data-section');
-        const visible = view === 'all' || secType === view;
-        sec.classList.toggle('view-hidden', !visible);
-      });
+      const val = btn.getAttribute('data-set-pay');
+      const sel = document.getElementById('fPayment');
+      sel.value = val;
+      sel.dispatchEvent(new Event('input'));
     });
   });
 
-  document.getElementById('orderSearchInput').addEventListener('input', () => {
-    currentPage = 1;
-    renderOrdersTable();
+  document.getElementById('btnApplySuggestedPred').addEventListener('click', () => {
+    const doc = docsData.find(d => d.id === activeDocId);
+    if (!doc) return;
+    const sel = document.getElementById('fPredkontacia');
+    sel.value = doc.suggestedPred || 'PV002';
+    sel.dispatchEvent(new Event('input'));
+    showToast(`Priradená predkontácia ${sel.value}`);
   });
 
-  document.getElementById('orderStatusFilter').addEventListener('change', () => {
-    currentPage = 1;
-    renderOrdersTable();
+  document.getElementById('btnApplySuggestedClen').addEventListener('click', () => {
+    const doc = docsData.find(d => d.id === activeDocId);
+    if (!doc) return;
+    const sel = document.getElementById('fClenenie');
+    sel.value = doc.suggestedClen || '21P R20_21';
+    sel.dispatchEvent(new Event('input'));
+    showToast(`Priradené členenie DPH ${sel.value}`);
   });
 
-  document.querySelectorAll('#langSwitch span').forEach(el => {
-    el.addEventListener('click', () => {
-      document.querySelectorAll('#langSwitch span').forEach(s => s.classList.toggle('active', s === el));
+  document.getElementById('btnAddReceiptItem').addEventListener('click', () => {
+    const doc = docsData.find(d => d.id === activeDocId);
+    if (!doc) return;
+    doc.items.push({
+      desc: 'NOVÁ POLOŽKA DOKLADU',
+      qty: 1,
+      unit: 'ks',
+      unitPrice: 2.50,
+      vatRate: doc.vatRate,
+      base: 2.10,
+      vat: 0.40,
+      total: 2.50
     });
+    recalcDocTotalsFromItems(doc);
+    renderFormLineItems(doc);
+    renderThermalReceipt(doc);
   });
 
-  function updateClock() {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-    const el = document.getElementById('liveTimestamp');
-    if (el) el.textContent = `${hh}:${mm}:${ss}`;
+  document.getElementById('btnJumpToForm').addEventListener('click', () => {
+    setDetailTab('udaje');
+  });
+
+  document.getElementById('docEditForm').addEventListener('submit', evt => {
+    evt.preventDefault();
+    const doc = docsData.find(d => d.id === activeDocId);
+    if (!doc) return;
+
+    if (!doc.payment) {
+      updatePaymentWarningUI('');
+      document.getElementById('fPayment').focus();
+      showToast('Prosím vyberte spôsob platby (Hotovosť / Karta)');
+      return;
+    }
+
+    if (!doc.predkontacia) doc.predkontacia = doc.suggestedPred || 'PV002';
+    if (!doc.clenenie) doc.clenenie = doc.suggestedClen || '21P R20_21';
+    doc.status = 'ready';
+
+    renderDocsFeed();
+
+    // Check if there is another document waiting for review
+    const nextReview = docsData.find(d => d.status === 'review' && d.id !== doc.id);
+    if (nextReview) {
+      showToast(`Doklad #${doc.docNum} schválený do S3 ✓ • Otváram ďalší na kontrolu`);
+      openDocumentDetail(nextReview.id, 'blocek');
+    } else {
+      showToast(`Doklad #${doc.docNum} schválený • Všetky doklady sú pripravené na XML export!`);
+      switchMainScreen('screenDoklady');
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     Screen 2: Money S3 XML Generator & Download
+     ------------------------------------------------------------------------ */
+  function renderXmlExportScreen(readyDocs) {
+    document.getElementById('expReadyHeadline').textContent =
+      `${readyDocs.length} dokladov pripravených na XML export`;
+    document.getElementById('xmlBatchCountBadge').textContent = `${readyDocs.length} dokladov`;
+
+    const sample = readyDocs.slice(0, 2);
+    const xmlSnippet = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<MoneyData JazykVerze="SK" ICO="36421988">',
+      '  <SeznamPoklDokl>',
+      ...sample.map(
+        d =>
+          `    <PoklDokl>\n` +
+          `      <Doklad>${d.docNum}</Doklad>\n` +
+          `      <Datum>${d.date}</Datum>\n` +
+          `      <PrKont>${d.predkontacia || 'PV002'}</PrKont>\n` +
+          `      <Cleneni>${d.clenenie || '21P R20_21'}</Cleneni>\n` +
+          `      <DodOdb><ObchNaz>${d.partner}</ObchNaz><ICO>${d.ico}</ICO></DodOdb>\n` +
+          `      <Celkem>${d.total.toFixed(2)}</Celkem>\n` +
+          `      <Poznamka>eKasa UID: ${d.uid}</Poznamka>\n` +
+          `    </PoklDokl>`
+      ),
+      readyDocs.length > 2 ? `    <!-- + ďalších ${readyDocs.length - 2} dokladov v dávke -->` : '',
+      '  </SeznamPoklDokl>',
+      '</MoneyData>'
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    document.getElementById('xmlPreviewBox').textContent = xmlSnippet;
   }
 
-  // Initial render
-  updateClock();
-  setInterval(updateClock, 15000);
-  setPeriod('30d');
-  renderOrdersTable();
-  renderPizzaMenu();
+  document.getElementById('btnDownloadXml').addEventListener('click', () => {
+    const readyDocs = docsData.filter(d => d.status === 'ready');
+    const xmlFull = document.getElementById('xmlPreviewBox').textContent;
+    const blob = new Blob([xmlFull], { type: 'application/xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'MoneyS3_Export_ACME_2026.xml';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Stiahnutá XML dávka (${readyDocs.length} dokladov) pre Money S3 ✓`);
+  });
+
+  /* ------------------------------------------------------------------------
+     Screen 3: Účtovné Znalosti (Learned Vendor Rules)
+     ------------------------------------------------------------------------ */
+  function renderRulesList() {
+    const box = document.getElementById('rulesListContainer');
+    box.innerHTML = learnedRules
+      .map(
+        r => `
+        <div class="rule-card">
+          <div>
+            <div style="font-size: 0.88rem; font-weight: 800; color: var(--text-ink);">${r.vendor}</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">
+              IČO: ${r.ico} • Použité ${r.hits}×
+            </div>
+          </div>
+          <div class="acct-chip-pair">
+            <span class="acct-code-badge">${r.pred}</span>
+            <span class="source-tag">${r.clen}</span>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  document.getElementById('newRuleForm').addEventListener('submit', evt => {
+    evt.preventDefault();
+    const vendor = document.getElementById('rVendor').value.trim();
+    const pred = document.getElementById('rPred').value;
+    const clen = document.getElementById('rClen').value;
+    if (!vendor) return;
+
+    learnedRules.unshift({
+      vendor,
+      ico: '35' + Math.floor(100000 + Math.random() * 899999),
+      pred,
+      clen,
+      hits: 1
+    });
+    document.getElementById('rVendor').value = '';
+    renderRulesList();
+    showToast(`Pravidlo pre "${vendor}" uložené do Znalostí ✓`);
+  });
+
+  /* ------------------------------------------------------------------------
+     Navigation: Sticky Bottom 3-Switch Bar, Filters & QR Scanner
+     ------------------------------------------------------------------------ */
+  function switchMainScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(sc => {
+      sc.classList.toggle('active', sc.id === screenId);
+    });
+
+    const navMap = {
+      screenDoklady: 'doklady',
+      screenDetail: 'doklady',
+      screenExport: 'export',
+      screenZnalosti: 'znalosti'
+    };
+    const activeNav = navMap[screenId];
+    document.querySelectorAll('.bnav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === activeNav);
+    });
+  }
+
+  document.querySelectorAll('.bnav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-nav');
+      if (target === 'doklady') switchMainScreen('screenDoklady');
+      if (target === 'export') switchMainScreen('screenExport');
+      if (target === 'znalosti') switchMainScreen('screenZnalosti');
+      document.getElementById('appScrollBody').scrollTop = 0;
+    });
+  });
+
+  document.getElementById('btnBackToList').addEventListener('click', () => {
+    switchMainScreen('screenDoklady');
+  });
+
+  document.querySelectorAll('.detail-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => setDetailTab(btn.getAttribute('data-det-tab')));
+  });
+
+  function applyStatusFilter(filterKey) {
+    currentStatusFilter = filterKey;
+    document.querySelectorAll('[data-status-filter]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-status-filter') === filterKey);
+    });
+    renderDocsFeed();
+  }
+
+  document.querySelectorAll('[data-status-filter]').forEach(btn => {
+    btn.addEventListener('click', () => applyStatusFilter(btn.getAttribute('data-status-filter')));
+  });
+
+  document.getElementById('cardFilterReview').addEventListener('click', () => {
+    applyStatusFilter(currentStatusFilter === 'review' ? 'all' : 'review');
+  });
+
+  document.getElementById('cardFilterReady').addEventListener('click', () => {
+    applyStatusFilter(currentStatusFilter === 'ready' ? 'all' : 'ready');
+  });
+
+  document.getElementById('docSearchInput').addEventListener('input', renderDocsFeed);
+  document.getElementById('chkArchived').addEventListener('change', renderDocsFeed);
+  document.getElementById('chkTestDocs').addEventListener('change', renderDocsFeed);
+
+  document.getElementById('btnQuickGoExport').addEventListener('click', () => {
+    switchMainScreen('screenExport');
+  });
+
+  // QR Scanner Modal & Simulated OCR Upload
+  const qrSheet = document.getElementById('qrScannerSheet');
+  document.getElementById('btnOpenQrModal').addEventListener('click', () => qrSheet.classList.add('open'));
+  document.getElementById('btnCloseQrModal').addEventListener('click', () => qrSheet.classList.remove('open'));
+  qrSheet.addEventListener('click', evt => {
+    if (evt.target === qrSheet) qrSheet.classList.remove('open');
+  });
+
+  document.getElementById('btnSimulateQrScan').addEventListener('click', () => {
+    qrSheet.classList.remove('open');
+    const newId = docsData.reduce((m, d) => Math.max(m, d.id), 0) + 1;
+    const num = String(Math.floor(7100 + Math.random() * 1900));
+    const scannedDoc = {
+      id: newId,
+      docNum: num,
+      vs: num,
+      source: 'eKasa QR',
+      docType: 'Pokladničný doklad',
+      partner: 'Kaufland Slovenská republika v.o.s.',
+      address: 'Trnavská cesta 41/A, Bratislava • Predajňa Poprad',
+      ico: '35790164',
+      dic: '2020278852',
+      icDph: 'SK2020278852',
+      dkp: '88820202788520107',
+      date: '19. 12. 2026',
+      time: '13:49:22',
+      payment: '',
+      vatRate: 19,
+      base: 11.43,
+      vat: 2.17,
+      total: 13.60,
+      status: 'review',
+      predkontacia: '',
+      suggestedPred: 'PV002',
+      clenenie: '',
+      suggestedClen: '21P R20_21',
+      okp: 'E418A920-7B30D119-52C90E41-19A8F302-66D20B11',
+      uid: 'O-E418A9207B30D11952C90E4119A8F302',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'KÁVA DALLMAYR PRODOMO 500G', qty: 1, unit: 'ks', unitPrice: 7.90, vatRate: 19, base: 6.64, vat: 1.26, total: 7.90 },
+        { desc: 'SMOTANA DO KÁVY 10×10G', qty: 3, unit: 'bal', unitPrice: 0.90, vatRate: 19, base: 2.27, vat: 0.43, total: 2.70 },
+        { desc: 'ČAJ BYLINNÝ TATRANSKÝ VÝBER', qty: 1, unit: 'ks', unitPrice: 3.00, vatRate: 19, base: 2.52, vat: 0.48, total: 3.00 }
+      ]
+    };
+
+    docsData.unshift(scannedDoc);
+    renderDocsFeed();
+    openDocumentDetail(newId, 'blocek');
+    showToast(`eKasa QR #${num} načítaný z Finančnej správy ✓`);
+  });
+
+  document.getElementById('btnSimulateUpload').addEventListener('click', () => {
+    const newId = docsData.reduce((m, d) => Math.max(m, d.id), 0) + 1;
+    const num = '20269912';
+    const uploadedDoc = {
+      id: newId,
+      docNum: num,
+      vs: num,
+      source: 'PDF OCR',
+      docType: 'Pokladničný doklad',
+      partner: 'Shell Slovakia s.r.o.',
+      address: 'Einsteinova 23, Bratislava • ČS Shell Levoča',
+      ico: '31361081',
+      dic: '2020315211',
+      icDph: 'SK2020315211',
+      dkp: '88820203152110042',
+      date: '19. 12. 2026',
+      time: '12:14:05',
+      payment: 'Platobná karta',
+      vatRate: 23,
+      base: 44.55,
+      vat: 10.25,
+      total: 54.80,
+      status: 'review',
+      predkontacia: '',
+      suggestedPred: 'PV014',
+      clenenie: '',
+      suggestedClen: '21P R02_03',
+      okp: 'A129F803-44C19E70-89B21A04-32E90D11-77C04A88',
+      uid: 'O-A129F80344C19E7089B21A0432E90D11',
+      archived: false,
+      testDoc: false,
+      items: [
+        { desc: 'SHELL V-POWER DIESEL', qty: 32.62, unit: 'l', unitPrice: 1.68, vatRate: 23, base: 44.55, vat: 10.25, total: 54.80 }
+      ]
+    };
+
+    docsData.unshift(uploadedDoc);
+    renderDocsFeed();
+    openDocumentDetail(newId, 'blocek');
+    showToast('Doklad vyťažený cez AI OCR • Skontrolujte predkontáciu');
+  });
+
+  // Desktop Preview Switcher (430px Mobile vs Wide Split-View)
+  document.querySelectorAll('.vp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-vp');
+      document.querySelectorAll('.vp-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('appShell').classList.toggle('wide-mode', mode === 'wide');
+    });
+  });
+
+  // Initial Render
+  renderDocsFeed();
+  renderRulesList();
 })();
