@@ -553,6 +553,12 @@
 
     const revSum = reviewDocs.reduce((acc, d) => acc + d.total, 0);
     const rdySum = readyDocs.reduce((acc, d) => acc + d.total, 0);
+    const totalSum = revSum + rdySum;
+
+    const totalAllEl = document.getElementById('sumTotalAllEur');
+    if (totalAllEl) totalAllEl.textContent = fmtEur(totalSum);
+    const totalChipEl = document.getElementById('totalDocsChip');
+    if (totalChipEl) totalChipEl.textContent = `${pool.length} dokladov`;
 
     document.getElementById('sumReviewEur').textContent = fmtEur(revSum);
     document.getElementById('sumReviewCount').textContent =
@@ -571,6 +577,19 @@
 
     document.getElementById('cardFilterReview').classList.toggle('active-filter', currentStatusFilter === 'review');
     document.getElementById('cardFilterReady').classList.toggle('active-filter', currentStatusFilter === 'ready');
+
+    // Update Wallet Apps vertical bar percentages in Export S3
+    const pct = pool.length > 0 ? Math.round((readyDocs.length / pool.length) * 100) : 100;
+    const expPctEl = document.getElementById('expCompletionPct');
+    if (expPctEl) expPctEl.textContent = `${pct}% hotovo`;
+    ['barReadyFill', 'barXmlFill'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.height = `${pct}%`;
+    });
+    ['barReadyPct', 'barXmlPct'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = `${pct}%`;
+    });
 
     renderXmlExportScreen(readyDocs);
   }
@@ -716,7 +735,7 @@
         </div>
         <div class="rcp-payment-line">
           <span>Spôsob úhrady:</span>
-          <span style="color: ${doc.payment ? '#191825' : 'var(--chip-text)'}; font-weight: 800;">${payText}</span>
+          <span style="color: var(--ink-primary); font-weight: 600;">${payText}</span>
         </div>
       </div>
 
@@ -849,8 +868,8 @@
     document.getElementById('detSubtitle').textContent = `${doc.partner} • ${fmtEur(doc.total)}`;
 
     const badge = document.getElementById('detStatusBadge');
-    badge.textContent = doc.status === 'review' ? 'Na kontrolu' : 'XML pripravené';
-    badge.className = 'status-pill ' + (doc.status === 'review' ? 'review' : 'ready');
+    badge.textContent = doc.status === 'review' ? 'Vyžaduje kontrolu' : '✓ XML pripravené';
+    badge.className = 'status-pill';
 
     // Fill Form
     document.getElementById('fPartner').value = doc.partner;
@@ -1148,6 +1167,13 @@
     switchMainScreen('screenExport');
   });
 
+  const btnQuickFilterRev = document.getElementById('btnQuickFilterReview');
+  if (btnQuickFilterRev) {
+    btnQuickFilterRev.addEventListener('click', () => {
+      applyStatusFilter(currentStatusFilter === 'review' ? 'all' : 'review');
+    });
+  }
+
   // QR Scanner Modal & Simulated OCR Upload
   const qrSheet = document.getElementById('qrScannerSheet');
   document.getElementById('btnOpenQrModal').addEventListener('click', () => qrSheet.classList.add('open'));
@@ -1243,14 +1269,16 @@
     showToast('Doklad vyťažený cez AI OCR • Skontrolujte predkontáciu');
   });
 
-  // Live Color Theme Switcher (Navy, Royal Blue, Teal, Graphite, Bronze, Violet)
+  // Live Pastel Tone Switcher (Mint & Lime, Sage, Sky, Sand, Mono)
+  const VALID_THEMES = ['mint', 'sage', 'sky', 'sand', 'mono'];
   function applyTheme(themeKey) {
-    document.documentElement.setAttribute('data-theme', themeKey);
+    const cleanTheme = VALID_THEMES.includes(themeKey) ? themeKey : 'mint';
+    document.documentElement.setAttribute('data-theme', cleanTheme);
     document.querySelectorAll('[data-set-theme]').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-set-theme') === themeKey);
+      btn.classList.toggle('active', btn.getAttribute('data-set-theme') === cleanTheme);
     });
     try {
-      localStorage.setItem('moneys3_theme', themeKey);
+      localStorage.setItem('moneys3_wallet_theme', cleanTheme);
     } catch (_) {}
   }
 
@@ -1259,8 +1287,8 @@
   });
 
   try {
-    const savedTheme = localStorage.getItem('moneys3_theme');
-    if (savedTheme) applyTheme(savedTheme);
+    const savedTheme = localStorage.getItem('moneys3_wallet_theme');
+    if (savedTheme && VALID_THEMES.includes(savedTheme)) applyTheme(savedTheme);
   } catch (_) {}
 
   // Desktop Preview Switcher (430px Mobile vs Wide Split-View)
