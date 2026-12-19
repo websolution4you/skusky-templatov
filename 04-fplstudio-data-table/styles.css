@@ -1,0 +1,955 @@
+/* ==========================================================================
+   FPL STUDIO (fplstudio.com) — Analytics, Player Advisor, FDR & Odds Portal
+   Branch: template/04-data-table-fplstudio
+   Visual Reference: "DATA TABLE PRESENTATION" Dark Template
+   Palette: Pitch Obsidian (#0D1014), Charcoal Grid (#1A1F27),
+            Stepped Cobalt (#1D5FA3) -> Sky Cyan (#5EC5F2) ->
+            Emerald Mint (#1FC77E) -> Soft Pistachio (#9AF2BE)
+   Desktop Widescreen + Native Mobile App View (with Bottom 3-Switch Nav)
+   ========================================================================== */
+
+:root {
+  /* Dark Canvas & Surfaces (extracted from Data Table Presentation slides) */
+  --bg-obsidian: #0c0f13;
+  --bg-panel: #151920;
+  --bg-panel-alt: #1b2029;
+  --bg-row: #1f252f;
+  --bg-row-alt: #181d25;
+  --bg-row-hover: #262e3b;
+
+  /* Signature Stepped Cool Spectrum (Cobalt -> Cyan -> Emerald -> Pistachio) */
+  --cobalt-700: #16497d;
+  --cobalt-600: #1d5fa3;
+  --cobalt-500: #2977c4;
+  --cyan-400: #5ec5f2;
+  --cyan-300: #87d6f7;
+  --emerald-500: #1fc77e;
+  --emerald-600: #17a868;
+  --mint-300: #9af2be;
+  --mint-200: #bdf7d4;
+
+  /* Subtle Structural Borders & Text */
+  --grid-line: #2c3340;
+  --border-panel: #252c37;
+  --text-white: #f5f7fa;
+  --text-light: #cbd3df;
+  --text-muted: #8490a3;
+  --text-dark-ink: #0a121a; /* Dark ink used on highlighted Cyan & Mint rows */
+
+  /* FDR Difficulty Tones Harmonized strictly within the Data Table Palette */
+  --fdr-1-bg: #9af2be; /* Very Easy - Soft Pistachio Mint */
+  --fdr-1-tx: #0a1610;
+  --fdr-2-bg: #1fc77e; /* Easy - Emerald Mint */
+  --fdr-2-tx: #071710;
+  --fdr-3-bg: #262e3b; /* Medium - Neutral Charcoal */
+  --fdr-3-tx: #e4eaf2;
+  --fdr-4-bg: #1d5fa3; /* Hard - Cobalt Blue */
+  --fdr-4-tx: #ffffff;
+  --fdr-5-bg: #112a46; /* Very Hard - Deep Midnight Cobalt */
+  --fdr-5-tx: #87d6f7;
+
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+
+  --shadow-panel: 0 18px 42px rgba(0, 0, 0, 0.38);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-obsidian);
+  color: var(--text-white);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Top Navigation & Desktop/Mobile Live Preview Frame Controller
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(12, 15, 19, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-panel);
+}
+
+.topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 13px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fpl-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--text-white);
+}
+
+.brand-cube {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--cobalt-600) 0%, var(--cyan-400) 55%, var(--emerald-500) 100%);
+  color: var(--text-dark-ink);
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.03em;
+}
+
+.brand-name {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-name span {
+  color: var(--cyan-400);
+}
+
+.gw-live-tag {
+  font-size: 0.71rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(31, 199, 126, 0.14);
+  color: var(--mint-300);
+  border: 1px solid rgba(31, 199, 126, 0.32);
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dnav-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dnav-btn:hover {
+  color: var(--text-white);
+  background: var(--bg-panel-alt);
+}
+
+.dnav-btn.active {
+  color: var(--text-dark-ink);
+  background: var(--cyan-400);
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill-switch {
+  display: inline-flex;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 3px;
+}
+
+.pill-switch button {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-switch button.active {
+  background: var(--cobalt-600);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Portal Wrapper & Simulated Mobile Preview Mode (on Desktop PC)
+   ========================================================================== */
+.portal-outer {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.portal-container {
+  width: 100%;
+  max-width: 1400px;
+  padding: 26px 24px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  transition: max-width 0.25s ease;
+}
+
+/* When user clicks "Mobil (412 px)" on Desktop */
+body.sim-mobile .portal-outer {
+  padding: 18px 12px 36px;
+  background: #07090c;
+}
+
+body.sim-mobile .desktop-nav {
+  display: none;
+}
+
+body.sim-mobile .portal-container {
+  max-width: 416px;
+  background: var(--bg-obsidian);
+  border: 6px solid #222834;
+  border-radius: 32px;
+  padding: 16px 14px 88px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+  position: relative;
+  gap: 20px;
+}
+
+/* ==========================================================================
+   Section Headers & Executive Recap Strip (Slide 2, 6 & 10 Motifs)
+   ========================================================================== */
+.hero-recap-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 0.85fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-panel);
+}
+
+.slide-title {
+  margin: 0;
+  font-size: 1.52rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--text-white);
+  line-height: 1.2;
+}
+
+.slide-subtitle {
+  margin: 6px 0 0;
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  max-width: 580px;
+}
+
+/* Big Stepped Percentage Recap Strip (Slide 15 Bottom: 25% 35% 45% 65% 75%) */
+.stepped-kpis-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-panel);
+}
+
+.skpi-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skpi-val {
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.skpi-item:nth-child(1) .skpi-val { color: var(--cobalt-500); }
+.skpi-item:nth-child(2) .skpi-val { color: var(--cyan-400); }
+.skpi-item:nth-child(3) .skpi-val { color: var(--emerald-500); }
+.skpi-item:nth-child(4) .skpi-val { color: var(--mint-300); }
+
+.skpi-lbl {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Slide 11 Horizontal Progress Parameter Bars + Donut Gauges */
+.params-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+}
+
+.param-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-light);
+  margin-bottom: 6px;
+}
+
+.param-track {
+  height: 5px;
+  background: #252c37;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.param-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+/* Slide 10 Vibrant Emerald Spotlight Block ("619K Positive Review" -> AI Captain Pick) */
+.emerald-callout-card {
+  background: linear-gradient(145deg, var(--emerald-500) 0%, #17a969 100%);
+  color: var(--text-dark-ink);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 16px 36px rgba(31, 199, 126, 0.2);
+}
+
+.ec-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.82;
+}
+
+.ec-big {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 6px 0 2px;
+  line-height: 1.08;
+}
+
+.ec-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ec-desc {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  opacity: 0.86;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Filter Toolbar for Player Advisor Table
+   ========================================================================== */
+.panel-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pos-pills {
+  display: inline-flex;
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 3px;
+}
+
+.pos-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pos-btn.active {
+  background: var(--cobalt-600);
+  color: #ffffff;
+}
+
+.dark-input,
+.dark-select {
+  background: var(--bg-obsidian);
+  border: 1px solid var(--grid-line);
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+
+.dark-input:focus,
+.dark-select:focus {
+  border-color: var(--cyan-400);
+}
+
+/* ==========================================================================
+   Archetype 1: "Project Value / Data Sales Table" (Slides 1, 3 & 7)
+   Separated Horizontal Row Bars with Sky-Cyan & Cobalt Spotlight Rows!
+   ========================================================================== */
+.dt-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dt-spaced-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 7px;
+  min-width: 760px;
+}
+
+.dt-spaced-table thead th {
+  background: var(--cobalt-700);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: left;
+  padding: 11px 14px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.dt-spaced-table thead th:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.dt-spaced-table thead th:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.dt-spaced-table thead th.num-col,
+.dt-spaced-table tbody td.num-col {
+  text-align: right;
+}
+
+.dt-spaced-table tbody tr {
+  background: var(--bg-row);
+  color: var(--text-light);
+  transition: transform 0.14s ease, background 0.14s ease;
+  cursor: pointer;
+}
+
+.dt-spaced-table tbody tr:nth-child(even) {
+  background: var(--bg-row-alt);
+}
+
+.dt-spaced-table tbody tr:hover {
+  background: var(--bg-row-hover);
+}
+
+.dt-spaced-table tbody td {
+  padding: 12px 14px;
+  font-size: 0.84rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.dt-spaced-table tbody td:first-child {
+  border-radius: 6px 0 0 6px;
+  font-weight: 600;
+  color: var(--cyan-400);
+}
+
+.dt-spaced-table tbody td:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+/* Signature Slide 3 & Slide 7 Full-Row Cyan Spotlight (#1 Pick / Selected Player) */
+.dt-spaced-table tbody tr.spotlight-cyan {
+  background: var(--cyan-400);
+  color: var(--text-dark-ink);
+  font-weight: 600;
+}
+
+.dt-spaced-table tbody tr.spotlight-cyan td,
+.dt-spaced-table tbody tr.spotlight-cyan td:first-child,
+.dt-spaced-table tbody tr.spotlight-cyan .pl-name,
+.dt-spaced-table tbody tr.spotlight-cyan .pl-meta,
+.dt-spaced-table tbody tr.spotlight-cyan .xpts-val {
+  color: var(--text-dark-ink);
+}
+
+/* Signature Slide 7 Secondary Cobalt Spotlight Row (#2 AI Pick) */
+.dt-spaced-table tbody tr.spotlight-cobalt {
+  background: var(--cobalt-600);
+  color: #ffffff;
+}
+
+.dt-spaced-table tbody tr.spotlight-cobalt td,
+.dt-spaced-table tbody tr.spotlight-cobalt td:first-child,
+.dt-spaced-table tbody tr.spotlight-cobalt .pl-meta {
+  color: #ffffff;
+}
+
+.pl-name {
+  font-weight: 600;
+  color: var(--text-white);
+}
+
+.pl-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+.xpts-val {
+  font-weight: 700;
+  color: var(--mint-300);
+}
+
+.verdict-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-white);
+}
+
+tr.spotlight-cyan .verdict-tag {
+  background: rgba(10, 18, 26, 0.14);
+  color: var(--text-dark-ink);
+}
+
+/* ==========================================================================
+   Archetype 2: Slide 9 Form & Target Checkmark Strips ([✗][✓][✓][✓][✓])
+   & Slide 13 Donut Gauges
+   ========================================================================== */
+.advisor-two-col {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 20px;
+}
+
+.recap-strips-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.recap-strip {
+  background: var(--bg-row);
+  border-radius: 6px;
+  padding: 11px 14px;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.81rem;
+  border-left: 3px solid var(--cyan-400);
+}
+
+/* Slide 9 Signature Soft Mint Highlighted Row */
+.recap-strip.mint-highlight {
+  background: var(--mint-300);
+  color: var(--text-dark-ink);
+  border-left-color: var(--text-dark-ink);
+}
+
+.recap-strip.mint-highlight .rs-note {
+  color: rgba(10, 18, 26, 0.78);
+}
+
+.rs-title {
+  font-weight: 700;
+}
+
+.rs-note {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.rs-gain {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.gw-checks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.gw-chk {
+  width: 19px;
+  height: 19px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gw-chk.hit {
+  background: var(--emerald-500);
+  color: var(--text-dark-ink);
+}
+
+.recap-strip.mint-highlight .gw-chk.hit {
+  background: #0f5f3c;
+  color: #ffffff;
+}
+
+.gw-chk.blank {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+}
+
+.recap-strip.mint-highlight .gw-chk.blank {
+  background: rgba(10, 18, 26, 0.15);
+  color: var(--text-dark-ink);
+}
+
+/* Slide 13 Donut Gauges Card */
+.donuts-recap-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.donut-recap-row {
+  background: var(--bg-row-alt);
+  border: 1px solid var(--border-panel);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dt-ring-box {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+}
+
+.dt-ring-box svg {
+  width: 74px;
+  height: 74px;
+  transform: rotate(-90deg);
+}
+
+.dt-ring-val {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   Archetype 3: Slide 15 Bordered Multi-Column Stepped Gradient Grid Table
+   (Dynamic FDR Fixture Ticker GW18 - GW23)
+   ========================================================================== */
+.dt-grid-frame {
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--grid-line);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.dt-bordered-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.dt-bordered-table th,
+.dt-bordered-table td {
+  border: 1px solid var(--grid-line);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.dt-bordered-table th:first-child,
+.dt-bordered-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+  position: sticky;
+  left: 0;
+  background: var(--bg-panel-alt);
+  z-index: 2;
+}
+
+/* Slide 15 Signature Stepped Multi-Tone Column Headers (Data 01 -> Data 05) */
+.th-step-1 { background: #174c82 !important; color: #ffffff; }
+.th-step-2 { background: #226ab0 !important; color: #ffffff; }
+.th-step-3 { background: #52bce8 !important; color: #0a121a; }
+.th-step-4 { background: #26c983 !important; color: #071710; }
+.th-step-5 { background: #9af2be !important; color: #0a1610; }
+.th-step-6 { background: #232b36 !important; color: var(--mint-300); }
+
+.fdr-pill {
+  display: inline-block;
+  width: 100%;
+  padding: 5px 6px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.fdr-1 { background: var(--fdr-1-bg); color: var(--fdr-1-tx); }
+.fdr-2 { background: var(--fdr-2-bg); color: var(--fdr-2-tx); }
+.fdr-3 { background: var(--fdr-3-bg); color: var(--fdr-3-tx); }
+.fdr-4 { background: var(--fdr-4-bg); color: var(--fdr-4-tx); }
+.fdr-5 { background: var(--fdr-5-bg); color: var(--fdr-5-tx); }
+
+/* ==========================================================================
+   Archetype 4: Slide 5 Side-by-Side Dual Data Tables
+   (Bookmaker Odds vs Top 100 Elite Manager Tracker)
+   ========================================================================== */
+.dual-tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* ==========================================================================
+   Sticky Bottom 3-Switch Mobile Bar (Visible on Mobile & Simulated Mobile)
+   ========================================================================== */
+.mobile-bottom-nav {
+  display: none;
+}
+
+body.sim-mobile .mobile-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  position: fixed;
+  bottom: 24px;
+  width: 392px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(21, 25, 32, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--grid-line);
+  border-radius: 16px;
+  padding: 6px;
+  z-index: 80;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+}
+
+.mbnav-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 8px 4px;
+  border-radius: 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mbnav-btn.active {
+  background: var(--cobalt-600);
+  color: #ffffff;
+}
+
+/* Player Detail Comparison Drawer / Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 12, 0.74);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 100;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.player-modal-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--grid-line);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 540px;
+  padding: 24px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+}
+
+.btn-action-cyan {
+  border: none;
+  background: var(--cyan-400);
+  color: var(--text-dark-ink);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-action-cyan:hover {
+  background: var(--mint-300);
+}
+
+/* Simulated Mobile Adjustments */
+body.sim-mobile .hero-recap-grid,
+body.sim-mobile .advisor-two-col,
+body.sim-mobile .dual-tables-grid {
+  grid-template-columns: 1fr;
+}
+
+body.sim-mobile .stepped-kpis-4 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+body.sim-mobile .panel {
+  padding: 16px 14px;
+}
+
+body.sim-mobile .recap-strip {
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+body.sim-mobile .rs-note {
+  grid-column: 1 / -1;
+  order: 3;
+}
+
+.mob-hidden-sec {
+  display: none !important;
+}
+
+/* ==========================================================================
+   True Native Mobile & Tablet Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 1120px) {
+  .hero-recap-grid,
+  .advisor-two-col,
+  .dual-tables-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .desktop-nav,
+  #viewportModeSwitch {
+    display: none;
+  }
+
+  .portal-container {
+    padding: 16px 12px 92px;
+    gap: 18px;
+  }
+
+  .panel {
+    padding: 16px 14px;
+  }
+
+  .stepped-kpis-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .recap-strip {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .rs-note {
+    grid-column: 1 / -1;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    transform: none;
+    background: rgba(16, 20, 26, 0.97);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--grid-line);
+    padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 80;
+  }
+}

@@ -1,0 +1,1610 @@
+/* ==========================================================================
+   Money S3 Auto — Mobile Web Application
+   Branch: template/03-wallet-apps-money-s3
+   Visual Reference: Envato "WALLET APPS" Presentation Template
+   Style: Airy White Surfaces + Jet-Black Ink (#121412) + Pastel Mint-Lime
+          Blocks with Signature Chamfered Corner + Unified Inter Typography
+   ========================================================================== */
+
+:root,
+[data-theme="mint"] {
+  /* 1. Wallet Apps Original (Pastel Mint & Lime + Jet Black Ink) */
+  --pastel-grad: linear-gradient(135deg, #c6f5b9 0%, #e7f99e 100%);
+  --pastel-solid: #cef7c2;
+  --pastel-hover: #bcefb0;
+  --pastel-soft: #e9fae3;     /* Single uniform chip/tag background */
+  --pastel-border: #cdeec3;
+  --accent-word: #57b96a;     /* Two-tone headline word ("Wallet" green) */
+
+  --ink-primary: #121412;     /* Crisp jet-black ink on white & pastel */
+  --ink-chip: #162619;        /* Single uniform chip font color */
+  --ink-body: #3e453f;
+  --ink-muted: #717a72;
+
+  --bg-desktop: #edf3ea;
+  --bg-app: #f7faf6;
+  --bg-tabs: #eaf1e8;
+  --bg-input: #f9fbf8;
+  --border-subtle: #e4ebe2;
+  --focus-ring: rgba(87, 185, 106, 0.18);
+}
+
+[data-theme="sage"] {
+  /* 2. Muted Sage & Olive (Tlmená šalvia) */
+  --pastel-grad: linear-gradient(135deg, #d3e5d5 0%, #e5ebd1 100%);
+  --pastel-solid: #d5e6d7;
+  --pastel-hover: #c5dbc8;
+  --pastel-soft: #ecf3ed;
+  --pastel-border: #d2e0d4;
+  --accent-word: #4d7c57;
+
+  --ink-primary: #151a16;
+  --ink-chip: #1d2b20;
+  --ink-body: #424b44;
+  --ink-muted: #727c74;
+
+  --bg-desktop: #eaefeb;
+  --bg-app: #f6f8f6;
+  --bg-tabs: #e7ede8;
+  --bg-input: #f9fbf9;
+  --border-subtle: #e2e8e3;
+  --focus-ring: rgba(77, 124, 87, 0.16);
+}
+
+[data-theme="sky"] {
+  /* 3. Pastel Sky & Ink (Ľadová modrá) */
+  --pastel-grad: linear-gradient(135deg, #cbe6fb 0%, #dff2f9 100%);
+  --pastel-solid: #d0e9fc;
+  --pastel-hover: #bdddf8;
+  --pastel-soft: #ebf5fd;
+  --pastel-border: #cfe4f7;
+  --accent-word: #3a82b8;
+
+  --ink-primary: #12171d;
+  --ink-chip: #162534;
+  --ink-body: #3e4852;
+  --ink-muted: #707b86;
+
+  --bg-desktop: #eaeff5;
+  --bg-app: #f6f9fc;
+  --bg-tabs: #e6eef5;
+  --bg-input: #f9fbfd;
+  --border-subtle: #e1e8f0;
+  --focus-ring: rgba(58, 130, 184, 0.16);
+}
+
+[data-theme="sand"] {
+  /* 4. Warm Sand & Espresso (Teplý piesok) */
+  --pastel-grad: linear-gradient(135deg, #efe0c9 0%, #f6ecd6 100%);
+  --pastel-solid: #efe1cb;
+  --pastel-hover: #e5d3b7;
+  --pastel-soft: #f7f1e7;
+  --pastel-border: #e6d9c6;
+  --accent-word: #8f6339;
+
+  --ink-primary: #1b1713;
+  --ink-chip: #2c2219;
+  --ink-body: #4d453d;
+  --ink-muted: #7d746b;
+
+  --bg-desktop: #efeae3;
+  --bg-app: #faf8f5;
+  --bg-tabs: #eee8df;
+  --bg-input: #fcfbf9;
+  --border-subtle: #e8e1d7;
+  --focus-ring: rgba(143, 99, 57, 0.16);
+}
+
+[data-theme="mono"] {
+  /* 5. Pure Monochrome Silver & Black (Čistý minimalizmus) */
+  --pastel-grad: linear-gradient(135deg, #e3e6eb 0%, #eff1f4 100%);
+  --pastel-solid: #e5e7ec;
+  --pastel-hover: #d8dce3;
+  --pastel-soft: #f1f3f5;
+  --pastel-border: #dfe2e7;
+  --accent-word: #5c6370;
+
+  --ink-primary: #121316;
+  --ink-chip: #1e2026;
+  --ink-body: #434750;
+  --ink-muted: #747985;
+
+  --bg-desktop: #eaecf0;
+  --bg-app: #f6f7f9;
+  --bg-tabs: #e7e9ee;
+  --bg-input: #fafafa;
+  --border-subtle: #e3e5ea;
+  --focus-ring: rgba(30, 32, 38, 0.14);
+}
+
+:root {
+  --bg-card: #ffffff;
+  --shadow-soft: 0 8px 22px rgba(18, 22, 18, 0.045), 0 1px 4px rgba(18, 22, 18, 0.025);
+  --shadow-float: 0 26px 68px rgba(18, 24, 18, 0.14);
+
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-chip: 8px;   /* Unified single radius for all card tags & buttons */
+  --radius-pill: 999px;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  background: var(--bg-desktop);
+  font-variant-numeric: tabular-nums; /* Consistent numeral glyphs everywhere! */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Desktop Preview & Live Tone Switcher
+   ========================================================================== */
+.desktop-preview-bar {
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.palette-picker-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.palette-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+
+.swatch-btn {
+  border: 1.5px solid transparent;
+  background: var(--bg-app);
+  color: var(--ink-body);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px 4px 7px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.swatch-btn:hover {
+  border-color: var(--pastel-border);
+}
+
+.swatch-btn.active {
+  background: var(--pastel-soft);
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+.swatch-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.mobile-palette-strip {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.viewport-switcher {
+  display: inline-flex;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--border-subtle);
+  gap: 4px;
+}
+
+.vp-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.vp-btn.active {
+  background: var(--ink-primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   App Column Container (440px Mobile Column on PC, Full-Width on Real Mobile)
+   ========================================================================== */
+.app-stage {
+  display: flex;
+  justify-content: center;
+  padding: 14px 16px 0;
+}
+
+.mobile-app-shell {
+  width: 100%;
+  max-width: 440px;
+  min-height: calc(100dvh - 60px);
+  background: var(--bg-app);
+  border-radius: 20px 20px 0 0;
+  box-shadow: var(--shadow-float);
+  border: 1px solid var(--border-subtle);
+  border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: max-width 0.25s ease;
+}
+
+.mobile-app-shell.wide-mode {
+  max-width: 1060px;
+}
+
+/* ==========================================================================
+   Crisp White Wallet Apps Top Header (Sticky at Top!)
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  color: var(--ink-primary);
+  padding: 15px 18px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 20px 20px 0 0;
+}
+
+.header-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wallet-logo-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--pastel-solid);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-titles h1 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.brand-titles h1 .mint-word {
+  color: var(--accent-word);
+}
+
+.brand-titles p {
+  margin: 1px 0 0;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.company-pill {
+  background: var(--pastel-solid);
+  color: var(--ink-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-chip);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-primary);
+}
+
+/* ==========================================================================
+   Main Scroll Body & Two-Tone Wallet Apps Headings
+   ========================================================================== */
+.app-body {
+  flex: 1;
+  padding: 16px 16px 104px;
+}
+
+.screen {
+  display: none;
+  animation: fadeSlide 0.18s ease;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wa-heading-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dm-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.dm-title span {
+  color: var(--accent-word);
+}
+
+.dm-subtitle {
+  margin: 4px 0 14px;
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Wallet Apps Signature Pastel Mint-Lime Hero Card (Chamfered Top-Right!)
+   Directly modeled after "$56,879.00 Savings now" card in Wallet Apps phones
+   ========================================================================== */
+.wa-hero-balance-card {
+  background: var(--pastel-grad);
+  color: var(--ink-primary);
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  /* Signature Wallet Apps diagonal chamfered corner */
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.wa-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-body);
+}
+
+.wa-hero-total {
+  font-size: 1.72rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 6px 0 12px;
+  color: var(--ink-primary);
+  line-height: 1.1;
+}
+
+.wa-hero-splits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.wa-split-pill {
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(18, 20, 18, 0.08);
+  border-radius: 11px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink-primary);
+}
+
+.wa-split-pill:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.wa-split-pill.active-filter {
+  background: #ffffff;
+  border-color: var(--ink-primary);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.wa-split-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ink-body);
+  display: block;
+}
+
+.wa-split-val {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 2px;
+  display: block;
+}
+
+.wa-split-cnt {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Wallet Apps 4 Pastel Square Quick-Action Buttons (Phone Screen Slide 2)
+   "[+] Add  [⇄] Convert  [↑] Send  [🏛] Bank" -> Soft Mint Squares + Black Ink
+   ========================================================================== */
+.wa-quick-actions-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.wa-qbtn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  color: var(--ink-primary);
+}
+
+.wa-qbtn-box {
+  width: 100%;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--pastel-solid);
+  color: var(--ink-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.wa-qbtn:hover .wa-qbtn-box {
+  background: var(--pastel-hover);
+  transform: translateY(-1px);
+}
+
+.wa-qbtn-label {
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--ink-body);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Search & Clean Wallet Apps Underline Tabs ("Feed | Explore" Style)
+   ========================================================================== */
+.search-box {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 10px 14px 10px 38px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.search-input:focus {
+  border-color: var(--ink-primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* Clean Underline Filter Tabs (Directly from Wallet Apps mobile screen) */
+.wa-underline-tabs {
+  display: flex;
+  border-bottom: 1.5px solid var(--border-subtle);
+  margin-bottom: 10px;
+  gap: 4px;
+}
+
+.seg-pill {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 9px 6px 10px;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.seg-pill.active {
+  color: var(--ink-primary);
+}
+
+.seg-pill.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1.5px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--ink-primary);
+}
+
+.list-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 2px 12px;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.toggle-checks {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--ink-body);
+}
+
+.check-chip input {
+  accent-color: var(--ink-primary);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Document Cards (Doklady Feed)
+   100% Unified Font (Inter), Harmonized Weights (400/500/600),
+   Identical Chip Radius (8px), Identical Chip Background & Identical Font Color!
+   ========================================================================== */
+.docs-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.doc-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.doc-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--pastel-border);
+}
+
+.doc-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.doc-id-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-number {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.doc-amount {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.doc-partner {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.doc-submeta {
+  margin: 3px 0 11px;
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.doc-submeta strong {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.doc-row-bottom {
+  padding-top: 10px;
+  border-top: 1px solid #f1f4f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* EVERY badge/pill/chip on the card has the EXACT SAME font size, weight, radius, bg & font color */
+.source-tag,
+.status-pill,
+.receipt-preview-chip,
+.acct-code-badge {
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--pastel-soft);
+  color: var(--ink-chip);
+  border: 1px solid var(--pastel-border);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.source-tag {
+  padding: 2px 8px;
+}
+
+.receipt-preview-chip {
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.receipt-preview-chip:hover {
+  background: var(--pastel-solid);
+  border-color: var(--ink-primary);
+}
+
+/* ==========================================================================
+   Detail Screen & Tactile Slovak eKasa Thermal Receipt ("Digitálny bloček")
+   ========================================================================== */
+.detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.detail-back-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-btn:hover {
+  background: var(--pastel-soft);
+}
+
+.detail-title-wrap h2 {
+  margin: 0;
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+
+.detail-title-wrap p {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.detail-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-tabs);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  gap: 4px;
+}
+
+.detail-tab-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-body);
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.detail-tab-btn.active {
+  background: #ffffff;
+  color: var(--ink-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.detail-split-layout {
+  display: block;
+}
+
+.mobile-app-shell.wide-mode .detail-tabs {
+  display: none;
+}
+
+.mobile-app-shell.wide-mode .detail-split-layout {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.mobile-app-shell.wide-mode .detail-pane {
+  display: block !important;
+}
+
+.detail-pane {
+  display: none;
+}
+
+.detail-pane.active {
+  display: block;
+}
+
+/* Thermal Paper Stage */
+.receipt-stage {
+  background: var(--bg-tabs);
+  border-radius: 18px;
+  padding: 20px 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.thermal-paper {
+  background: #fffefb;
+  max-width: 356px;
+  margin: 0 auto;
+  padding: 22px 20px 20px;
+  position: relative;
+  box-shadow: 0 14px 32px rgba(18, 22, 18, 0.1);
+  color: #161816;
+  border-left: 1px solid rgba(0, 0, 0, 0.04);
+  border-right: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.thermal-paper::before,
+.thermal-paper::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background-size: 16px 10px;
+  background-repeat: repeat-x;
+}
+
+.thermal-paper::before {
+  top: -9px;
+  background-image: linear-gradient(135deg, transparent 33%, #fffefb 34%),
+                    linear-gradient(225deg, transparent 33%, #fffefb 34%);
+}
+
+.thermal-paper::after {
+  bottom: -9px;
+  background-image: linear-gradient(45deg, transparent 33%, #fffefb 34%),
+                    linear-gradient(-45deg, transparent 33%, #fffefb 34%);
+}
+
+.rcp-verified-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--pastel-soft);
+  color: var(--ink-chip);
+  border: 1px solid var(--pastel-border);
+  font-size: 0.69rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  margin-bottom: 10px;
+}
+
+.rcp-header {
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 1.5px dashed #cfd5ce;
+}
+
+.rcp-merchant-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--pastel-solid);
+  color: var(--ink-primary);
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.rcp-merchant-name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.rcp-address {
+  margin: 3px 0 8px;
+  font-size: 0.73rem;
+  color: #5f6660;
+}
+
+.rcp-tax-ids {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: #424843;
+}
+
+.rcp-meta-strip {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1.5px dashed #cfd5ce;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: #49504a;
+}
+
+.rcp-items-list {
+  padding: 12px 0 8px;
+  border-bottom: 1.5px dashed #cfd5ce;
+}
+
+.rcp-item {
+  margin-bottom: 9px;
+}
+
+.rcp-item-name {
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rcp-item-calc {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: #676e68;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.rcp-total-block {
+  padding: 11px 12px;
+  margin: 8px 0;
+  background: var(--pastel-soft);
+  border-radius: 10px;
+}
+
+.rcp-total-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 700;
+}
+
+.rcp-total-line span:first-child {
+  font-size: 0.82rem;
+}
+
+.rcp-total-line span:last-child {
+  font-size: 1.32rem;
+  color: var(--ink-primary);
+}
+
+.rcp-payment-line {
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--ink-body);
+  font-weight: 500;
+}
+
+.rcp-vat-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+}
+
+.rcp-vat-table th {
+  text-align: right;
+  color: #727973;
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+
+.rcp-vat-table th:first-child,
+.rcp-vat-table td:first-child {
+  text-align: left;
+}
+
+.rcp-vat-table td {
+  text-align: right;
+  padding: 3px 0;
+  color: #252925;
+}
+
+.rcp-ekasa-footer {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px dashed #cfd5ce;
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.ekasa-qr-box {
+  background: #ffffff;
+  border: 1.5px solid #121412;
+  border-radius: 8px;
+  padding: 5px;
+  text-align: center;
+}
+
+.ekasa-qr-caption {
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+  color: #121412;
+}
+
+.ekasa-codes {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #545b55;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+.rcp-accounting-summary {
+  margin-top: 14px;
+  background: #ffffff;
+  border-radius: 13px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--border-subtle);
+}
+
+.acct-chip-pair {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Accounting Form & Wallet Apps Signature Pastel-Black CTA Bar ("More Apps ◉")
+   ========================================================================== */
+.form-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px 16px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+}
+
+.form-card-head {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #f0f3ef;
+}
+
+.form-card-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.form-card-head p {
+  margin: 3px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.f-group {
+  margin-bottom: 12px;
+}
+
+.f-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.f-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-body);
+}
+
+.f-input,
+.f-select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  background: var(--bg-input);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px 12px;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.f-input:focus,
+.f-select:focus {
+  background: #ffffff;
+  border-color: var(--ink-primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.f-select.needs-confirm {
+  border-color: var(--ink-primary);
+  background: var(--pastel-soft);
+}
+
+.f-warn-hint {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-chip);
+}
+
+.quick-pay-pills {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.pay-pill-btn {
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--ink-body);
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pay-pill-btn.active,
+.pay-pill-btn:hover {
+  background: var(--pastel-solid);
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+.f-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ai-suggest-hint {
+  margin-top: 5px;
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.suggest-link {
+  border: 1px solid var(--pastel-border);
+  background: var(--pastel-soft);
+  color: var(--ink-chip);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.suggest-link:hover {
+  background: var(--pastel-solid);
+}
+
+.items-section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 10px;
+}
+
+.items-section-bar span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-body);
+}
+
+.line-item-box {
+  background: var(--bg-app);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+/* Signature Wallet Apps CTA Button: Pastel Mint-Lime + Jet-Black Text */
+.btn-confirm-main {
+  width: 100%;
+  border: 1.5px solid rgba(18, 20, 18, 0.12);
+  border-radius: 12px;
+  background: var(--pastel-grad);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 0.89rem;
+  font-weight: 700;
+  padding: 13px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-confirm-main:hover {
+  border-color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   Export S3: Wallet Apps "Your Income" Mini Vertical Black-on-White Bar Chart
+   & "01. 02. 03." Chamfered Pastel Feature Blocks!
+   ========================================================================== */
+.wa-bars-card {
+  background: var(--pastel-grad);
+  border-radius: 16px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.wa-bars-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.wa-bars-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.wa-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.wa-bar-track {
+  width: 100%;
+  max-width: 44px;
+  height: 76px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.wa-bar-fill {
+  width: 100%;
+  background: var(--ink-primary);
+  border-radius: 4px 4px 0 0;
+}
+
+.wa-bar-pct {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.wa-bar-lbl {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink-body);
+}
+
+.dm-steps-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+/* Wallet Apps "01. 02. 03." Pastel Feature Blocks with Chamfered Corner */
+.dm-step-card {
+  background: var(--pastel-soft);
+  border-radius: 14px;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+  padding: 13px 15px;
+  border: 1px solid var(--pastel-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dm-num-badge {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  line-height: 1.2;
+  min-width: 28px;
+}
+
+.xml-code-preview {
+  background: #141614;
+  color: #dff5d8;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  padding: 14px;
+  border-radius: 12px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+.rule-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Permanently Fixed 3-Switch Bottom Navigation Bar
+   ========================================================================== */
+.bottom-nav-3 {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  z-index: 60;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-subtle);
+  border-left: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: 0 -6px 20px rgba(18, 22, 18, 0.06);
+  padding: 7px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.mobile-app-shell.wide-mode .bottom-nav-3 {
+  max-width: 1060px;
+}
+
+.bnav-btn {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  color: var(--ink-muted);
+  padding: 8px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.bnav-btn:hover {
+  color: var(--ink-primary);
+}
+
+.bnav-btn.active {
+  background: var(--pastel-solid);
+  color: var(--ink-primary);
+}
+
+.bnav-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 25px);
+  background: var(--ink-primary);
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+}
+
+/* Toast & QR Scanner Sheet */
+.app-toast {
+  position: fixed;
+  bottom: 86px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: #141614;
+  color: #ffffff;
+  font-size: 0.79rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 120;
+  white-space: nowrap;
+}
+
+.app-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 22, 18, 0.52);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.sheet-backdrop.open {
+  display: flex;
+}
+
+.sheet-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 390px;
+  border-radius: 22px;
+  padding: 22px 20px;
+  box-shadow: var(--shadow-float);
+}
+
+.qr-viewfinder {
+  height: 180px;
+  border-radius: 16px;
+  background: #141714;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  margin: 14px 0;
+  overflow: hidden;
+}
+
+.qr-frame {
+  width: 116px;
+  height: 116px;
+  border: 2px dashed var(--pastel-solid);
+  border-radius: 14px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-laser {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: var(--pastel-solid);
+  box-shadow: 0 0 10px var(--pastel-solid);
+  animation: scanLaser 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes scanLaser {
+  from { top: 14px; }
+  to { top: 96px; }
+}
+
+@media (max-width: 560px) {
+  body {
+    background: var(--bg-app);
+  }
+  .desktop-preview-bar {
+    display: none;
+  }
+  .mobile-palette-strip {
+    display: flex;
+  }
+  .app-stage {
+    padding: 0;
+  }
+  .mobile-app-shell {
+    max-width: 100%;
+    min-height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .app-header {
+    border-radius: 0;
+  }
+  .bottom-nav-3 {
+    left: 0;
+    right: 0;
+    transform: none;
+    max-width: 100%;
+    border-left: none;
+    border-right: none;
+  }
+}

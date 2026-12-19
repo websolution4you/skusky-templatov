@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="mint">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Money S3 Auto • Mobilná účtovná aplikácia (Wallet Apps Template)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Desktop Preview Mode & Live Pastel Tone Switcher -->
+  <div class="desktop-preview-bar">
+    <div class="palette-picker-bar" role="group" aria-label="Výber farebného tónu">
+      <span class="palette-label">Tón:</span>
+      <button type="button" class="swatch-btn active" data-set-theme="mint">
+        <span class="swatch-dot" style="background: #c6f5b9;"></span>
+        <span>1. Mint &amp; Lime (Wallet)</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="sage">
+        <span class="swatch-dot" style="background: #d3e5d5;"></span>
+        <span>2. Šalvia</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="sky">
+        <span class="swatch-dot" style="background: #cbe6fb;"></span>
+        <span>3. Ľadová modrá</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="sand">
+        <span class="swatch-dot" style="background: #efe0c9;"></span>
+        <span>4. Piesková</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="mono">
+        <span class="swatch-dot" style="background: #e3e6eb;"></span>
+        <span>5. Monochrom</span>
+      </button>
+    </div>
+
+    <div class="viewport-switcher" role="group" aria-label="Režim zobrazenia">
+      <button type="button" class="vp-btn active" data-vp="mobile">Mobil (430 px)</button>
+      <button type="button" class="vp-btn" data-vp="wide">Široký Split-View</button>
+    </div>
+  </div>
+
+  <div class="app-stage">
+    <div class="mobile-app-shell" id="appShell">
+      <!-- Compact mobile tone strip (visible only on mobile <= 560px) -->
+      <div class="mobile-palette-strip" aria-label="Výber tónu">
+        <button type="button" class="swatch-btn active" data-set-theme="mint"><span class="swatch-dot" style="background:#c6f5b9;"></span>1</button>
+        <button type="button" class="swatch-btn" data-set-theme="sage"><span class="swatch-dot" style="background:#d3e5d5;"></span>2</button>
+        <button type="button" class="swatch-btn" data-set-theme="sky"><span class="swatch-dot" style="background:#cbe6fb;"></span>3</button>
+        <button type="button" class="swatch-btn" data-set-theme="sand"><span class="swatch-dot" style="background:#efe0c9;"></span>4</button>
+        <button type="button" class="swatch-btn" data-set-theme="mono"><span class="swatch-dot" style="background:#e3e6eb;"></span>5</button>
+      </div>
+
+      <!-- Crisp White Wallet Apps Top Header (No Hamburger!) -->
+      <header class="app-header">
+        <div class="header-top-row">
+          <div class="app-brand">
+            <span class="wallet-logo-box" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+                <path d="M16 12h6"></path>
+                <circle cx="16.5" cy="12" r="1"></circle>
+              </svg>
+            </span>
+            <div class="brand-titles">
+              <h1><span class="mint-word">Money S3</span> Auto</h1>
+              <p>eKasa &amp; Účtovná evidencia</p>
+            </div>
+          </div>
+
+          <div class="company-pill" title="Aktívna účtovná jednotka">
+            <span class="sync-dot"></span>
+            <span>ACME Consulting</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content -->
+      <main class="app-body" id="appScrollBody">
+        <!-- ================================================================
+             SCREEN 1: DOKLADY (Wallet Apps Pastel Balance Card + Clean Feed)
+             ================================================================ -->
+        <section class="screen active" id="screenDoklady">
+          <!-- Wallet Apps Signature Chamfered Mint-Lime Summary Card -->
+          <div class="wa-hero-balance-card">
+            <div class="wa-hero-top">
+              <span>Evidencia dokladov • 12/2026</span>
+              <span id="totalDocsChip">14 dokladov</span>
+            </div>
+            <div class="wa-hero-total" id="sumTotalAllEur">560,02 €</div>
+
+            <div class="wa-hero-splits">
+              <button type="button" class="wa-split-pill" id="cardFilterReview">
+                <span class="wa-split-label">• Na kontrolu</span>
+                <span class="wa-split-val" id="sumReviewEur">57,33 €</span>
+                <span class="wa-split-cnt" id="sumReviewCount">4 doklady čakajú</span>
+              </button>
+
+              <button type="button" class="wa-split-pill" id="cardFilterReady">
+                <span class="wa-split-label">✓ XML pripravené</span>
+                <span class="wa-split-val" id="sumReadyEur">502,69 €</span>
+                <span class="wa-split-cnt" id="sumReadyCount">10 dokladov do S3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Wallet Apps Phone Pattern: 4 Soft Pastel Square Action Buttons -->
+          <div class="wa-quick-actions-4">
+            <button type="button" class="wa-qbtn" id="btnOpenQrModal">
+              <span class="wa-qbtn-box">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </span>
+              <span class="wa-qbtn-label">Skenovať QR</span>
+            </button>
+
+            <button type="button" class="wa-qbtn" id="btnSimulateUpload">
+              <span class="wa-qbtn-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M12 19V5"></path>
+                  <polyline points="6 11 12 5 18 11"></polyline>
+                </svg>
+              </span>
+              <span class="wa-qbtn-label">Nahrať OCR</span>
+            </button>
+
+            <button type="button" class="wa-qbtn" id="btnQuickFilterReview">
+              <span class="wa-qbtn-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M9 11l3 3L22 4"></path>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </span>
+              <span class="wa-qbtn-label">Na kontrolu</span>
+            </button>
+
+            <button type="button" class="wa-qbtn" id="btnQuickGoExport">
+              <span class="wa-qbtn-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </span>
+              <span class="wa-qbtn-label">Export S3</span>
+            </button>
+          </div>
+
+          <div class="wa-heading-row">
+            <h2 class="dm-title"><span>Účtovné</span> operácie</h2>
+            <span style="font-size: 0.75rem; color: var(--ink-muted);">Zobrazené: <strong style="color: var(--ink-primary);" id="visibleDocsCount">14</strong></span>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="docSearchInput"
+              class="search-input"
+              placeholder="Hľadať partnera, číslo dokladu, VS, eKasa UID..."
+            />
+          </div>
+
+          <!-- Clean Wallet Apps Underline Tabs -->
+          <div class="wa-underline-tabs" role="tablist" aria-label="Stav spracovania">
+            <button type="button" class="seg-pill active" data-status-filter="all">Všetky (14)</button>
+            <button type="button" class="seg-pill" data-status-filter="review">Na kontrolu</button>
+            <button type="button" class="seg-pill" data-status-filter="ready">Do S3</button>
+          </div>
+
+          <div class="list-meta-bar">
+            <span>Filter evidencie:</span>
+            <div class="toggle-checks">
+              <label class="check-chip">
+                <input type="checkbox" id="chkArchived" checked />
+                <span>Archivované</span>
+              </label>
+              <label class="check-chip">
+                <input type="checkbox" id="chkTestDocs" checked />
+                <span>Testovacie</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Calm Single-Tone Operations / Receipts Feed -->
+          <div class="docs-feed" id="docsFeedList"></div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 1B: DETAIL DOKLADU + DIGITÁLNY BLOČEK
+             ================================================================ -->
+        <section class="screen" id="screenDetail">
+          <div class="detail-topbar">
+            <div class="detail-back-group">
+              <button type="button" class="back-btn" id="btnBackToList" aria-label="Späť na zoznam">←</button>
+              <div class="detail-title-wrap">
+                <h2 id="detTitle">Doklad 2553</h2>
+                <p id="detSubtitle">MILK-AGRO, spol. s r.o. • 2,53 €</p>
+              </div>
+            </div>
+            <span class="status-pill" id="detStatusBadge">Na kontrolu</span>
+          </div>
+
+          <div class="detail-tabs" role="tablist">
+            <button type="button" class="detail-tab-btn active" data-det-tab="blocek">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path>
+                <line x1="8" y1="9" x2="16" y2="9"></line>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+              </svg>
+              Digitálny bloček
+            </button>
+            <button type="button" class="detail-tab-btn" data-det-tab="udaje">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              Údaje dokladu
+            </button>
+          </div>
+
+          <div class="detail-split-layout">
+            <!-- PANE A: Tactile Visual eKasa Receipt ("Digitálny bloček") -->
+            <div class="detail-pane active" id="paneBlocek">
+              <div class="receipt-stage">
+                <div class="thermal-paper" id="thermalReceiptContainer"></div>
+
+                <div class="rcp-accounting-summary">
+                  <div>
+                    <div style="font-size: 0.7rem; font-weight: 500; color: var(--ink-muted);">Predkontácia &amp; DPH</div>
+                    <div class="acct-chip-pair" style="margin-top: 4px;">
+                      <span class="acct-code-badge" id="rcpPredkontaciaChip">PV002</span>
+                      <span class="acct-code-badge" id="rcpClenenieChip">21P R20_21</span>
+                    </div>
+                  </div>
+                  <button type="button" class="receipt-preview-chip" id="btnJumpToForm">
+                    Upraviť &amp; schváliť →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANE B: Extracted Accounting Data & Money S3 Pre-coding Form -->
+            <div class="detail-pane" id="paneUdaje">
+              <form class="form-card" id="docEditForm">
+                <div class="form-card-head">
+                  <h3>Údaje dokladu a položky</h3>
+                  <p>Skontrolujte vyťažené údaje oproti originálu bločka.</p>
+                </div>
+
+                <div class="f-group">
+                  <div class="f-label-row"><label class="f-label" for="fPartner">Dodávateľ</label></div>
+                  <input type="text" id="fPartner" class="f-input" required />
+                </div>
+
+                <div class="f-grid-2">
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fIco">IČO</label></div>
+                    <input type="text" id="fIco" class="f-input" />
+                  </div>
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fIcDph">IČ DPH</label></div>
+                    <input type="text" id="fIcDph" class="f-input" />
+                  </div>
+                </div>
+
+                <div class="f-grid-2">
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fDocNum">Číslo dokladu</label></div>
+                    <input type="text" id="fDocNum" class="f-input" />
+                  </div>
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fVs">Variabilný symbol</label></div>
+                    <input type="text" id="fVs" class="f-input" />
+                  </div>
+                </div>
+
+                <div class="f-group">
+                  <div class="f-label-row"><label class="f-label" for="fDate">Dátum vystavenia</label></div>
+                  <input type="text" id="fDate" class="f-input" />
+                </div>
+
+                <div class="f-group">
+                  <div class="f-label-row">
+                    <label class="f-label" for="fPayment">Spôsob platby</label>
+                    <div class="quick-pay-pills">
+                      <button type="button" class="pay-pill-btn" data-set-pay="Hotovosť">Hotovosť</button>
+                      <button type="button" class="pay-pill-btn" data-set-pay="Platobná karta">Karta</button>
+                      <button type="button" class="pay-pill-btn" data-set-pay="Bankový prevod">Prevod</button>
+                    </div>
+                  </div>
+                  <select id="fPayment" class="f-select">
+                    <option value="">Neznámy / vyžaduje potvrdenie</option>
+                    <option value="Hotovosť">Hotovosť (Pokladňa SK)</option>
+                    <option value="Platobná karta">Platobná karta (Firemná VISA)</option>
+                    <option value="Bankový prevod">Bankový prevod</option>
+                  </select>
+                  <p class="f-warn-hint" id="fPaymentWarn">Vyberte spôsob platby (hotovosť, karta alebo prevod).</p>
+                </div>
+
+                <div class="f-grid-2">
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fBase">Základ dane (€)</label></div>
+                    <input type="number" step="0.01" id="fBase" class="f-input" />
+                  </div>
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fVatRate">Sadzba DPH (%)</label></div>
+                    <select id="fVatRate" class="f-select">
+                      <option value="23">23 % (základná)</option>
+                      <option value="19">19 % (znížená sadzba)</option>
+                      <option value="5">5 % (znížená II.)</option>
+                      <option value="0">0 % (oslobodené)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="f-grid-2">
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fVat">DPH spolu (€)</label></div>
+                    <input type="number" step="0.01" id="fVat" class="f-input" />
+                  </div>
+                  <div class="f-group">
+                    <div class="f-label-row"><label class="f-label" for="fTotal">Celková suma (€)</label></div>
+                    <input type="number" step="0.01" id="fTotal" class="f-input" />
+                  </div>
+                </div>
+
+                <div class="f-group">
+                  <div class="f-label-row"><label class="f-label" for="fPredkontacia">Návrh predkontácie</label></div>
+                  <select id="fPredkontacia" class="f-select">
+                    <option value="">Vyberte predkontáciu...</option>
+                    <option value="PV002">PV002 – Drobný nákup / spotreba materiálu (501/211)</option>
+                    <option value="PV014">PV014 – Nákup PHM pohonné hmoty (501/211)</option>
+                    <option value="PV021">PV021 – Reprezentácia a občerstvenie (513/211)</option>
+                    <option value="PF102">PF102 – Prijaté služby a IT / telekomunikácie (518/321)</option>
+                    <option value="PF110">PF110 – Energie a prevádzka priestorov (502/321)</option>
+                  </select>
+                  <div class="ai-suggest-hint">
+                    <span>AI návrh zo Znalostí:</span>
+                    <button type="button" class="suggest-link" id="btnApplySuggestedPred">PV002</button>
+                  </div>
+                </div>
+
+                <div class="f-group">
+                  <div class="f-label-row"><label class="f-label" for="fClenenie">Členenie DPH</label></div>
+                  <select id="fClenenie" class="f-select">
+                    <option value="">Vyberte členenie DPH...</option>
+                    <option value="21P R20_21">21P R20_21 – Tuzemské plnenie (odpočet DPH)</option>
+                    <option value="21P R02_03">21P R02_03 – Tuzemské plnenie základná sadzba</option>
+                    <option value="21N_BEZ">21N_BEZ – Bez nároku na odpočet DPH</option>
+                  </select>
+                  <div class="ai-suggest-hint">
+                    <span>AI návrh:</span>
+                    <button type="button" class="suggest-link" id="btnApplySuggestedClen">21P R20_21</button>
+                  </div>
+                </div>
+
+                <div class="items-section-bar">
+                  <span>POLOŽKY DOKLADU</span>
+                  <button type="button" class="receipt-preview-chip" id="btnAddReceiptItem">+ Pridať položku</button>
+                </div>
+                <div id="formItemsContainer"></div>
+
+                <!-- Wallet Apps Signature CTA Bar ("More Apps ◉" Style) -->
+                <button type="submit" class="btn-confirm-main">
+                  <span>Potvrdiť a pokračovať</span>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 2: EXPORT S3 (Wallet Apps Vertical Bar Block + 01. 02. 03.)
+             ================================================================ -->
+        <section class="screen" id="screenExport">
+          <h2 class="dm-title"><span>Export</span> Money S3</h2>
+          <p class="dm-subtitle">
+            Dávkové generovanie XML súboru pokladničných dokladov a faktúr pre priamy import.
+          </p>
+
+          <!-- Wallet Apps Slide 1 Motif: Black-on-White Vertical Bar Block -->
+          <div class="wa-bars-card">
+            <div class="wa-bars-head">
+              <span>Stav spracovania dokladov</span>
+              <span id="expCompletionPct">71% hotovo</span>
+            </div>
+            <div class="wa-bars-row">
+              <div class="wa-bar-col">
+                <div class="wa-bar-track"><div class="wa-bar-fill" style="height: 100%;"></div></div>
+                <span class="wa-bar-pct">100%</span>
+                <span class="wa-bar-lbl">QR / OCR</span>
+              </div>
+              <div class="wa-bar-col">
+                <div class="wa-bar-track"><div class="wa-bar-fill" style="height: 86%;"></div></div>
+                <span class="wa-bar-pct">86%</span>
+                <span class="wa-bar-lbl">Predkont.</span>
+              </div>
+              <div class="wa-bar-col">
+                <div class="wa-bar-track"><div class="wa-bar-fill" id="barReadyFill" style="height: 71%;"></div></div>
+                <span class="wa-bar-pct" id="barReadyPct">71%</span>
+                <span class="wa-bar-lbl">Schválené</span>
+              </div>
+              <div class="wa-bar-col">
+                <div class="wa-bar-track"><div class="wa-bar-fill" id="barXmlFill" style="height: 71%;"></div></div>
+                <span class="wa-bar-pct" id="barXmlPct">71%</span>
+                <span class="wa-bar-lbl">XML S3</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wallet Apps "01. / 02. / 03." Chamfered Pastel Blocks -->
+          <div class="dm-steps-timeline">
+            <div class="dm-step-card">
+              <span class="dm-num-badge">01.</span>
+              <div>
+                <div style="font-size: 0.86rem; font-weight: 700;" id="expReadyHeadline">10 dokladov pripravených na XML export</div>
+                <div style="font-size: 0.75rem; color: var(--ink-body); margin-top: 2px;">
+                  Skontrolované IČO, sadzby DPH, spôsoby platby aj eKasa UID.
+                </div>
+              </div>
+            </div>
+
+            <div class="dm-step-card">
+              <span class="dm-num-badge">02.</span>
+              <div>
+                <div style="font-size: 0.86rem; font-weight: 700;">Priradené predkontácie a členenia DPH</div>
+                <div style="font-size: 0.75rem; color: var(--ink-body); margin-top: 2px;">
+                  Automatické mapovanie pre účtovnú jednotku <strong>ACME Consulting</strong>.
+                </div>
+              </div>
+            </div>
+
+            <div class="dm-step-card">
+              <span class="dm-num-badge">03.</span>
+              <div>
+                <div style="font-size: 0.86rem; font-weight: 700;">Money S3 XML Schéma (SeznamPoklDokl)</div>
+                <div style="font-size: 0.75rem; color: var(--ink-body); margin-top: 2px;">
+                  Priamy import cez XML Data Exchange bez ručného prepisovania.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="f-label-row">
+              <span class="f-label">Náhľad generovanej XML dávky</span>
+              <span class="source-tag" id="xmlBatchCountBadge">10 dokladov</span>
+            </div>
+            <pre class="xml-code-preview" id="xmlPreviewBox"></pre>
+
+            <button type="button" class="btn-confirm-main" id="btnDownloadXml">
+              <span>Exportovať XML dávku do Money S3</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             SCREEN 3: ZNALOSTI (Bottom Switch #3 — Learned Vendor Rules)
+             ================================================================ -->
+        <section class="screen" id="screenZnalosti">
+          <h2 class="dm-title"><span>Účtovné</span> znalosti</h2>
+          <p class="dm-subtitle">
+            Naučené pravidlá predkontácií a členení DPH podľa dodávateľov (IČO) pre automatické predvypĺňanie bločkov.
+          </p>
+
+          <div id="rulesListContainer"></div>
+
+          <form class="form-card" id="newRuleForm" style="margin-top: 14px;">
+            <div class="form-card-head">
+              <h3>+ Pridať nové pravidlo dodávateľa</h3>
+              <p>Pri ďalšom naskenovaní eKasa bločka sa predkontácia priradí automaticky.</p>
+            </div>
+            <div class="f-group">
+              <label class="f-label" for="rVendor">Názov dodávateľa / reťazca</label>
+              <input type="text" id="rVendor" class="f-input" required placeholder="napr. Kaufland Slovenská republika" />
+            </div>
+            <div class="f-grid-2">
+              <div class="f-group">
+                <label class="f-label" for="rPred">Predkontácia</label>
+                <select id="rPred" class="f-select">
+                  <option value="PV002">PV002 (Drobný nákup)</option>
+                  <option value="PV014">PV014 (PHM)</option>
+                  <option value="PV021">PV021 (Občerstvenie)</option>
+                  <option value="PF102">PF102 (Služby / IT)</option>
+                </select>
+              </div>
+              <div class="f-group">
+                <label class="f-label" for="rClen">Členenie DPH</label>
+                <select id="rClen" class="f-select">
+                  <option value="21P R20_21">21P R20_21</option>
+                  <option value="21P R02_03">21P R02_03</option>
+                  <option value="21N_BEZ">21N_BEZ</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-confirm-main" style="margin-top: 6px;">
+              <span>Uložiť pravidlo do Znalostí</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+              </svg>
+            </button>
+          </form>
+        </section>
+      </main>
+
+      <!-- ================================================================
+           STICKY 3-SWITCH BOTTOM NAVIGATION BAR
+           ================================================================ -->
+      <nav class="bottom-nav-3" aria-label="Hlavné služby">
+        <button type="button" class="bnav-btn active" data-nav="doklady">
+          <span class="bnav-badge" id="navBadgeReview">4</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Doklady</span>
+        </button>
+
+        <button type="button" class="bnav-btn" data-nav="export">
+          <span class="bnav-badge" id="navBadgeReady">10</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span>Export S3</span>
+        </button>
+
+        <button type="button" class="bnav-btn" data-nav="znalosti">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+          <span>Znalosti</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- eKasa QR Scanner Modal -->
+  <div class="sheet-backdrop" id="qrScannerSheet" role="dialog" aria-modal="true" aria-labelledby="qrSheetTitle">
+    <div class="sheet-card">
+      <h3 class="dm-title" id="qrSheetTitle" style="font-size: 1.08rem;"><span>Skenovať</span> eKasa QR</h3>
+      <p class="dm-subtitle" style="margin-bottom: 8px;">
+        Nasmeruj kameru na QR kód pokladničného dokladu pre stiahnutie položiek z Finančnej správy SR.
+      </p>
+      <div class="qr-viewfinder">
+        <div class="qr-frame">
+          <div class="qr-laser"></div>
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3m0 4h4v-4"></path>
+          </svg>
+        </div>
+        <span style="font-size: 0.73rem; margin-top: 10px; opacity: 0.82;">Hľadám eKasa UID kód...</span>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px;">
+        <button type="button" class="receipt-preview-chip" id="btnCloseQrModal" style="justify-content:center; padding: 11px;">Zrušiť</button>
+        <button type="button" class="btn-confirm-main" id="btnSimulateQrScan" style="margin-top: 0; padding: 11px 14px; justify-content: center;">
+          <span>Naskenovať bloček</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TELIO • KPI Dashboard Pizzeria & Rezervačný systém</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation (Telio structure styled in Envato Navy & White) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+          </svg>
+        </span>
+        <span>TELIO</span>
+      </a>
+
+      <nav class="topnav" aria-label="Hlavná navigácia">
+        <a href="#prehlad" class="active">Rýchly prehľad</a>
+        <a href="#analyzy">KPI Analýzy</a>
+        <a href="#heatmapy">Heatmapy</a>
+        <a href="#objednavky">Objednávky</a>
+        <a href="#menu-sekcia">Menu položky</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" id="langSwitch">
+          <span class="active" data-lang="sk">SK</span>
+          <span data-lang="en">EN</span>
+        </div>
+        <button class="btn-pill primary" id="openBookingModalBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Rezervačný systém
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-shell">
+    <!-- Hero Executive Banner (Inspired by Envato "KPI DASHBOARD" Midnight Navy Title Slide) -->
+    <section class="hero-banner" id="prehlad">
+      <div>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span>Live dáta zo Servera • Naposledy: <strong id="liveTimestamp">09:46:12</strong></span>
+        </div>
+        <h1 class="hero-title">
+          Rýchly prehľad <span>• Pizza & AI Rezervácie</span>
+        </h1>
+        <p class="hero-subtitle">
+          Kompletný KPI prehľad telefonických AI objednávok, online predaja, vyťaženosti rozvozov v Levoči a rezervácií stolov v reálnom čase.
+        </p>
+      </div>
+
+      <div class="hero-controls">
+        <div class="tab-bar" role="tablist" aria-label="Filter sekcií">
+          <button class="tab-btn active" data-view="all" type="button">Všetko</button>
+          <button class="tab-btn" data-view="overview" type="button">Prehľad</button>
+          <button class="tab-btn" data-view="analytics" type="button">Analýzy</button>
+          <button class="tab-btn" data-view="menu" type="button">Menu</button>
+        </div>
+
+        <div class="period-bar" role="group" aria-label="Časové obdobie">
+          <button class="period-btn" data-period="today" type="button">Dnes</button>
+          <button class="period-btn" data-period="7d" type="button">7 dní</button>
+          <button class="period-btn active" data-period="30d" type="button">30 dní</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Primary Telio KPI Summary Cards -->
+    <section class="kpi-grid-5" data-section="overview">
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" id="lblOrders">Objednávky 30 dní</span>
+          <span class="kpi-icon-badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiOrders">486</div>
+        <div class="kpi-foot">
+          <span>vrátane AI hovorov</span>
+          <span class="trend-pill" id="kpiOrdersTrend">+24,8%</span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" id="lblRevenue">Obrat 30 dní</span>
+          <span class="kpi-icon-badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiRevenue">5 892,40 €</div>
+        <div class="kpi-foot">
+          <span>bez tipov</span>
+          <span class="trend-pill" id="kpiRevenueTrend">+19,3%</span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Priemer objednávky</span>
+          <span class="kpi-icon-badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiAvg">12,12 €</div>
+        <div class="kpi-foot">
+          <span id="lblAvgSub">posledných 30 dní</span>
+          <span class="trend-pill" id="kpiAvgTrend">+6,4%</span>
+        </div>
+      </article>
+
+      <article class="card kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" id="lblTopCust">Top zákazník 30 dní</span>
+          <span class="kpi-icon-badge" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value phone-val" id="kpiTopCustomer">421232408736</div>
+        <div class="kpi-foot">
+          <span id="kpiTopCustomerOrders">14 objednávok</span>
+          <span class="trend-pill">VIP</span>
+        </div>
+      </article>
+
+      <!-- Highlighted Dark Midnight Navy Card (Envato Signature Contrast Block) -->
+      <article class="card card-dark-900 kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label" id="lblUpsell">Upsell 30 dní (AI)</span>
+          <span class="arrow-circle" aria-hidden="true">↑</span>
+        </div>
+        <div class="kpi-value" id="kpiUpsell">487,50 €</div>
+        <div class="kpi-foot">
+          <span id="kpiUpsellSub">nápoje & extra prílohy</span>
+          <span class="trend-pill" id="kpiUpsellTrend">+34,2%</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Envato "Data Analysis" Section: Daily Sales Chart + 3-Tier Stacked Navy KPI Cards -->
+    <section id="analyzy" data-section="analytics">
+      <div class="section-heading" style="margin-bottom: 16px;">
+        <div>
+          <h2 class="two-tone-title">Analýza <span class="accent">Predaja a AI Rezervácií</span></h2>
+          <p class="section-desc">Denný vývoj tržieb v € kombinovaný s výkonnosťou hlasového asistenta a nových rezervácií</p>
+        </div>
+      </div>
+
+      <div class="analysis-split">
+        <!-- Left: Daily Revenue Bar + Smooth Trend Line Chart -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title" id="salesChartTitle">Predaj (30 dní)</h3>
+              <p class="card-subtitle">Obrat v € po dňoch a kĺzavý trend objednávok</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="card-period-bar" data-sync-period>
+                <button type="button" data-period="today">Dnes</button>
+                <button type="button" data-period="7d">7 dní</button>
+                <button type="button" class="active" data-period="30d">30 dní</button>
+              </div>
+              <button class="dots-btn" type="button" aria-label="Možnosti karty">⋮</button>
+            </div>
+          </div>
+
+          <div class="chart-stage">
+            <svg id="dailySalesSvg" class="chart-svg" viewBox="0 0 720 245" preserveAspectRatio="none"></svg>
+          </div>
+
+          <div class="chart-summary-strip">
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background: var(--navy-900);"></i>Obrat (€)</span>
+              <span><i class="legend-dot" style="background: var(--navy-400);"></i>Trend AI objednávok</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary);">
+              Najsilnejší deň: <strong style="color: var(--navy-900);" id="bestDayLabel">Piatok 12.12. (418,90 €)</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right: Iconic 3-Tier Stacked Navy/Steel/Slate Cards (Direct from Envato Slide) -->
+        <div class="stacked-tiers">
+          <article class="tier-card card-dark-900">
+            <div>
+              <div class="tier-meta">AI Hlasový Asistent</div>
+              <div class="tier-num" id="tierVoiceRevenue">3 640,80 €</div>
+              <div class="tier-sub" id="tierVoiceSub">312 hovorov vybavených bez čakania</div>
+            </div>
+            <span class="arrow-circle" aria-hidden="true">↑</span>
+          </article>
+
+          <article class="tier-card card-dark-700">
+            <div>
+              <div class="tier-meta">New Bookings • Rezervácie stolov</div>
+              <div class="tier-num" id="tierBookingsCount">94 termínov</div>
+              <div class="tier-sub" id="tierBookingsSub">348 hostí • 96,8% potvrdených cez SMS</div>
+            </div>
+            <div class="mini-bars" aria-hidden="true">
+              <span style="height: 45%;"></span>
+              <span style="height: 72%;"></span>
+              <span style="height: 58%;"></span>
+              <span style="height: 100%;"></span>
+              <span style="height: 82%;"></span>
+            </div>
+          </article>
+
+          <article class="tier-card card-dark-500">
+            <div>
+              <div class="tier-meta">Ušetrený čas personálu</div>
+              <div class="tier-num" id="tierSavedHours">42,5 hod.</div>
+              <div class="tier-sub">automatizovaný príjem objednávok a rezervácií</div>
+            </div>
+            <span class="arrow-circle" aria-hidden="true">↑</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Envato Template Signature Widgets: Channel Rose/Pie + Pill Rows & Progress Sliders -->
+    <section data-section="analytics">
+      <div class="envato-showcase-grid">
+        <!-- Left: Channel Breakdown (Envato "Cashflow" Slide Pattern) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="two-tone-title" style="font-size: 1.2rem;">Zdroje <span class="accent">Objednávok a Rezervácií</span></h3>
+              <p class="card-subtitle">Podiel kanálov na celkovom obrate prevádzky</p>
+            </div>
+            <button class="dots-btn" type="button" aria-label="Možnosti">⋮</button>
+          </div>
+
+          <div class="channel-layout">
+            <div class="pill-list" id="channelPillList">
+              <div class="pill-row">
+                <span class="pill-row-left"><span class="pill-chevron">›</span> AI Telefónny asistent</span>
+                <span class="pill-badge" id="chVoicePct">62%</span>
+              </div>
+              <div class="pill-row">
+                <span class="pill-row-left"><span class="pill-chevron">›</span> Online Web objednávky</span>
+                <span class="pill-badge" id="chWebPct">21%</span>
+              </div>
+              <div class="pill-row">
+                <span class="pill-row-left"><span class="pill-chevron">›</span> Rezervačný systém (New Bookings)</span>
+                <span class="pill-badge" id="chBookPct">11%</span>
+              </div>
+              <div class="pill-row">
+                <span class="pill-row-left"><span class="pill-chevron">›</span> WhatsApp & SMS Upsell</span>
+                <span class="pill-badge" id="chSmsPct">6%</span>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:center;">
+              <svg id="channelRoseSvg" width="196" height="196" viewBox="0 0 200 200"></svg>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right: Operational Slider Progress Bars (Envato "Actionability / Progress" Slide Pattern) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="two-tone-title" style="font-size: 1.2rem;">Prevádzková <span class="accent">Efektivita KPI</span></h3>
+              <p class="card-subtitle">Plnenie kvalitatívnych cieľov kuchyne, rozvozu a AI linky</p>
+            </div>
+            <button class="dots-btn" type="button" aria-label="Možnosti">⋮</button>
+          </div>
+
+          <div class="sliders-stack" id="kpiSlidersStack">
+            <div class="slider-kpi">
+              <div class="slider-kpi-head">
+                <span>Úspešnosť vybavenia AI hovorom</span>
+                <span id="slVal1">94,6%</span>
+              </div>
+              <div class="slider-track">
+                <div class="slider-fill" id="slBar1" style="width: 94.6%;"></div>
+              </div>
+            </div>
+
+            <div class="slider-kpi">
+              <div class="slider-kpi-head">
+                <span>Doručenie rozvozu v Levoči do 35 minút</span>
+                <span id="slVal2">89,2%</span>
+              </div>
+              <div class="slider-track">
+                <div class="slider-fill" id="slBar2" style="width: 89.2%;"></div>
+              </div>
+            </div>
+
+            <div class="slider-kpi">
+              <div class="slider-kpi-head">
+                <span>Obsadenosť stolov cez New Bookings (víkendová špička)</span>
+                <span id="slVal3">84,0%</span>
+              </div>
+              <div class="slider-track">
+                <div class="slider-fill" id="slBar3" style="width: 84%;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 4-Column Mini Donut Ring Row (Envato "HR KPI Dashboard Example" Slide Pattern) -->
+      <div class="donut-grid-4" id="miniDonutsRow" style="margin-top: 18px;"></div>
+    </section>
+
+    <!-- Heatmaps Row: Hourly Orders Heatmap + Levoča Street Delivery Heatmap -->
+    <section id="heatmapy" data-section="analytics">
+      <div class="section-heading" style="margin-bottom: 16px;">
+        <div>
+          <h2 class="two-tone-title">Časové a Lokálne <span class="accent">Heatmapy</span></h2>
+          <p class="section-desc">Rozloženie dopytu podľa hodín v týždni a hustota rozvozov podľa ulíc v Levoči</p>
+        </div>
+      </div>
+
+      <div class="heatmaps-grid">
+        <!-- Hourly Heatmap (Po-Ne, 10:00-22:00) -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Objednávky podľa hodiny</h3>
+              <p class="card-subtitle" id="hourlySub">Heatmapa – posledných 30 dní</p>
+            </div>
+            <div class="card-period-bar" data-sync-period>
+              <button type="button" data-period="today">Dnes</button>
+              <button type="button" data-period="7d">7 dní</button>
+              <button type="button" class="active" data-period="30d">30 dní</button>
+            </div>
+          </div>
+
+          <div class="hourly-heatmap-wrap">
+            <div id="hourlyHeatmapGrid" class="hourly-grid"></div>
+          </div>
+
+          <div class="hm-footer">
+            <span>Špička: <strong style="color: var(--navy-900);">Piatok & Sobota 18:00 – 20:00</strong></span>
+            <span class="hm-scale">
+              Menej
+              <i class="hm-lvl-0"></i>
+              <i class="hm-lvl-1"></i>
+              <i class="hm-lvl-2"></i>
+              <i class="hm-lvl-3"></i>
+              <i class="hm-lvl-4"></i>
+              Viac
+            </span>
+          </div>
+        </article>
+
+        <!-- Levoča Delivery Street Heatmap -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="card-title">Heatmapa rozvozov</h3>
+              <p class="card-subtitle">Zoskupené podľa ulíc v Levoči</p>
+            </div>
+            <div class="card-period-bar" data-sync-period>
+              <button type="button" data-period="today">Dnes</button>
+              <button type="button" data-period="7d">7 dní</button>
+              <button type="button" class="active" data-period="30d">30 dní</button>
+            </div>
+          </div>
+
+          <div class="levoca-map-stage" id="levocaMapStage">
+            <!-- Stylized Street Grid Lines for Levoča -->
+            <svg class="map-roads-svg" viewBox="0 0 600 300" preserveAspectRatio="none">
+              <path d="M 30 175 Q 170 150 300 160 T 575 145" fill="none" stroke="#d5e1f0" stroke-width="5" stroke-linecap="round"/>
+              <path d="M 120 40 Q 210 120 295 158 T 450 265" fill="none" stroke="#dde7f4" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 295 30 L 298 275" fill="none" stroke="#e1eaf5" stroke-width="3" stroke-dasharray="5 5"/>
+              <rect x="268" y="132" width="60" height="52" rx="10" fill="rgba(79,117,164,0.08)" stroke="#c7d7eb" stroke-width="1.5"/>
+            </svg>
+            <div class="map-center-badge">CENTRUM • LEVOČA</div>
+            <div id="levocaPinsContainer"></div>
+          </div>
+
+          <div class="hm-footer">
+            <span>Celkom lokalít: <strong style="color: var(--navy-900);" id="mapTotalLoc">7</strong> &nbsp;•&nbsp; Top lokalita: <strong style="color: var(--navy-600);" id="mapTopLoc">Rozvoj</strong></span>
+            <span>Nižšia hustota <strong style="color: var(--navy-600);">━━━</strong> Vysoká hustota</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Najnovšie objednávky (Orders Table Overview) -->
+    <section class="card" id="objednavky" data-section="overview">
+      <div class="table-toolbar">
+        <div>
+          <h2 class="two-tone-title" style="font-size: 1.3rem;">Najnovšie <span class="accent">Objednávky a Rezervácie</span></h2>
+          <p class="card-subtitle" id="ordersCountLabel">Zobrazujem 8 z 24 záznamov</p>
+        </div>
+
+        <div class="toolbar-controls">
+          <input type="search" id="orderSearchInput" class="input-field" placeholder="Hľadať pizzu, telefón, ulicu..." />
+          <select id="orderStatusFilter" class="select-field" aria-label="Filter stavu">
+            <option value="all">Všetky stavy</option>
+            <option value="Vybavená">Vybavená</option>
+            <option value="Na rozvoze">Na rozvoze</option>
+            <option value="V príprave">V príprave</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="orders-table-wrap">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Čas</th>
+              <th>Zákazník</th>
+              <th>Pizza / Detail rezervácie</th>
+              <th>Kanál</th>
+              <th>Suma</th>
+              <th>Stav</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Kliknutím na riadok zobrazíš prepis AI hovoru a adresu doručenia</span>
+        <div class="page-buttons" id="ordersPagination"></div>
+      </div>
+    </section>
+
+    <!-- Menu položky (All 14 Pizzas from Telio Screenshots) -->
+    <section id="menu-sekcia" data-section="menu">
+      <div class="section-heading" style="margin-bottom: 18px;">
+        <div>
+          <h2 class="two-tone-title">Menu <span class="accent">Položky</span></h2>
+          <p class="section-desc">Editácia dostupných jedál a nápojov pre AI asistenta a online objednávky</p>
+        </div>
+        <button class="btn-pill primary" id="addPizzaBtn" type="button">
+          <span>+</span> Pridať položku
+        </button>
+      </div>
+
+      <div class="menu-grid" id="pizzaMenuGrid"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Pizza Item -->
+  <div class="modal-backdrop" id="pizzaModal" role="dialog" aria-modal="true" aria-labelledby="pizzaModalTitle">
+    <div class="modal-card">
+      <div class="card-head">
+        <div>
+          <h3 class="two-tone-title" id="pizzaModalTitle" style="font-size: 1.25rem;">Upraviť <span class="accent">Položku</span></h3>
+          <p class="card-subtitle">Zmeny sa okamžite prejavia v ponuke AI hlasového asistenta</p>
+        </div>
+      </div>
+      <form id="pizzaForm">
+        <input type="hidden" id="pizzaEditId" />
+        <div class="form-group">
+          <label for="pizzaNameInput">Názov pizze / položky</label>
+          <input type="text" id="pizzaNameInput" required placeholder="napr. Quattro Stagioni" />
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label for="pizzaPriceInput">Cena (€)</label>
+            <input type="number" id="pizzaPriceInput" step="0.10" min="0" required placeholder="10.90" />
+          </div>
+          <div class="form-group">
+            <label for="pizzaWeightInput">Hmotnosť</label>
+            <input type="text" id="pizzaWeightInput" required placeholder="500g" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pizzaDescInput">Zloženie / ingrediencie</label>
+          <textarea id="pizzaDescInput" rows="3" required placeholder="tomat, mozzarella, čerstvá bazalka..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-pill outline" id="closePizzaModalBtn">Zrušiť</button>
+          <button type="submit" class="btn-pill primary">Uložiť položku</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Bookings (Rezervačný systém Quick Overview & Create Booking) -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-card" style="max-width: 560px;">
+      <div class="card-head">
+        <div>
+          <h3 class="two-tone-title" id="bookingModalTitle" style="font-size: 1.25rem;">New Bookings <span class="accent">• Rezervačný systém</span></h3>
+          <p class="card-subtitle">Najbližšie rezervácie stolov prijaté cez AI asistenta a web</p>
+        </div>
+      </div>
+
+      <div class="pill-list" id="upcomingBookingsList" style="margin-bottom: 18px;"></div>
+
+      <form id="newBookingForm" style="border-top: 1px solid var(--border-light); padding-top: 16px;">
+        <div style="font-size: 0.85rem; font-weight: 800; margin-bottom: 10px; color: var(--navy-900);">+ Rýchla nová rezervácia stola</div>
+        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr 0.8fr; gap: 10px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="bkName">Meno / Telefón</label>
+            <input type="text" id="bkName" required placeholder="Marek Kováč • +421 905..." />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="bkTime">Čas dnes</label>
+            <input type="text" id="bkTime" required value="19:00" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="bkGuests">Počet osôb</label>
+            <input type="number" id="bkGuests" min="1" max="20" required value="4" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-pill outline" id="closeBookingModalBtn">Zavrieť</button>
+          <button type="submit" class="btn-pill primary">Potvrdiť rezerváciu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip"></div>
+  <script src="app.js"></script>
+</body>
+</html>
