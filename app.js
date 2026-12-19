@@ -716,7 +716,7 @@
         </div>
         <div class="rcp-payment-line">
           <span>Spôsob úhrady:</span>
-          <span style="color: ${doc.payment ? '#191825' : '#481e9e'}; font-weight: 800;">${payText}</span>
+          <span style="color: ${doc.payment ? '#191825' : 'var(--chip-text)'}; font-weight: 800;">${payText}</span>
         </div>
       </div>
 
@@ -1242,6 +1242,26 @@
     openDocumentDetail(newId, 'blocek');
     showToast('Doklad vyťažený cez AI OCR • Skontrolujte predkontáciu');
   });
+
+  // Live Color Theme Switcher (Navy, Royal Blue, Teal, Graphite, Bronze, Violet)
+  function applyTheme(themeKey) {
+    document.documentElement.setAttribute('data-theme', themeKey);
+    document.querySelectorAll('[data-set-theme]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-set-theme') === themeKey);
+    });
+    try {
+      localStorage.setItem('moneys3_theme', themeKey);
+    } catch (_) {}
+  }
+
+  document.querySelectorAll('[data-set-theme]').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-set-theme')));
+  });
+
+  try {
+    const savedTheme = localStorage.getItem('moneys3_theme');
+    if (savedTheme) applyTheme(savedTheme);
+  } catch (_) {}
 
   // Desktop Preview Switcher (430px Mobile vs Wide Split-View)
   document.querySelectorAll('.vp-btn').forEach(btn => {

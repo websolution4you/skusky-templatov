@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="sk" data-theme="navy">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,13 +10,36 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Desktop Preview Mode Switcher (Automatically hidden on mobile <= 560px) -->
+  <!-- Desktop Preview Mode & Live Color Palette Switcher -->
   <div class="desktop-preview-bar">
-    <div class="preview-brand-hint">
-      <span class="diamond-outline"></span>
-      <span class="diamond-dot"></span>
-      <span>Template 02: <strong>Device Mobile</strong> • Money S3 Účtovná Automatizácia</span>
+    <div class="palette-picker-bar" role="group" aria-label="Výber farebnej témy">
+      <span class="palette-label">Farba:</span>
+      <button type="button" class="swatch-btn active" data-set-theme="navy">
+        <span class="swatch-dot" style="background: #1b4375;"></span>
+        <span>1. Námornícka</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="blue">
+        <span class="swatch-dot" style="background: #1d56c9;"></span>
+        <span>2. Kráľovská modrá</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="teal">
+        <span class="swatch-dot" style="background: #0f625c;"></span>
+        <span>3. Petrolejová</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="graphite">
+        <span class="swatch-dot" style="background: #262c3a;"></span>
+        <span>4. Antracit</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="bronze">
+        <span class="swatch-dot" style="background: #7c4324;"></span>
+        <span>5. Espresso</span>
+      </button>
+      <button type="button" class="swatch-btn" data-set-theme="violet" title="Predošlá fialová na porovnanie">
+        <span class="swatch-dot" style="background: #5b1ec9;"></span>
+        <span>Fialová</span>
+      </button>
     </div>
+
     <div class="viewport-switcher" role="group" aria-label="Režim zobrazenia">
       <button type="button" class="vp-btn active" data-vp="mobile">Mobil (430 px)</button>
       <button type="button" class="vp-btn" data-vp="wide">Široký Split-View</button>
@@ -25,7 +48,16 @@
 
   <div class="app-stage">
     <div class="mobile-app-shell" id="appShell">
-      <!-- Clean Purple Header (No Hamburger Menu — Bottom 3-Switch Handles Navigation) -->
+      <!-- Compact mobile color strip (visible only on mobile screens <= 560px) -->
+      <div class="mobile-palette-strip" aria-label="Výber farby">
+        <button type="button" class="swatch-btn active" data-set-theme="navy"><span class="swatch-dot" style="background:#1b4375;"></span>1</button>
+        <button type="button" class="swatch-btn" data-set-theme="blue"><span class="swatch-dot" style="background:#1d56c9;"></span>2</button>
+        <button type="button" class="swatch-btn" data-set-theme="teal"><span class="swatch-dot" style="background:#0f625c;"></span>3</button>
+        <button type="button" class="swatch-btn" data-set-theme="graphite"><span class="swatch-dot" style="background:#262c3a;"></span>4</button>
+        <button type="button" class="swatch-btn" data-set-theme="bronze"><span class="swatch-dot" style="background:#7c4324;"></span>5</button>
+      </div>
+
+      <!-- Clean Header (No Hamburger Menu — Bottom 3-Switch Handles Navigation) -->
       <header class="app-header">
         <div class="header-top-row">
           <div class="app-brand">
