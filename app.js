@@ -876,7 +876,7 @@
 
     switchMainScreen('screenDetail');
     setDetailTab(initialTab || 'blocek');
-    document.getElementById('appScrollBody').scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* Live sync form edits -> Digital Receipt */
@@ -1108,7 +1108,7 @@
       if (target === 'doklady') switchMainScreen('screenDoklady');
       if (target === 'export') switchMainScreen('screenExport');
       if (target === 'znalosti') switchMainScreen('screenZnalosti');
-      document.getElementById('appScrollBody').scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 
