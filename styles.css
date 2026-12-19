@@ -6,45 +6,29 @@
    ========================================================================== */
 
 :root {
-  /* Device Mobile Signature Palette */
+  /* Strict Single-Accent Monochrome Palette (Violet + Neutral Ink & White) */
   --purple-900: #2b0b66;
   --purple-800: #3d108f;
-  --purple-700: #4c16b0;
-  --purple-600: #5b1ec9; /* Primary vibrant royal violet */
-  --purple-500: #7238de;
-  --purple-200: #dfd2fb;
-  --purple-100: #f1ebfe;
-  --purple-50: #f8f5ff;
+  --purple-700: #481e9e;
+  --purple-600: #5b1ec9; /* Single primary brand accent */
+  --purple-500: #6e35d9;
+  --purple-200: #e2daf7;
+  --purple-100: #f3f0fb; /* Single uniform badge/chip fill */
+  --purple-50: #f8f6fd;
 
-  --slate-700: #484d73;
-  --slate-600: #5d628d;  /* Secondary desaturated indigo block (02. Features) */
-  --slate-100: #eceef6;
-
-  --ice-300: #b3e5ef;
-  --ice-200: #d7f2f7;    /* Tertiary ice-cyan accent block (01. Features) */
-  --ice-100: #eaf9fc;
-  --ice-800: #145361;
-
-  /* Status & Validation */
-  --review-bg: #fff2f4;
-  --review-text: #c82847;
-  --review-border: #fbcad4;
-
-  --ready-bg: #e5f7fa;
-  --ready-text: #135e6e;
-  --ready-border: #bce8f0;
-
-  --exported-bg: #efeafd;
-  --exported-text: #4c16b0;
+  /* Unified Chip / Status Tokens — ONE background, ONE font color */
+  --chip-bg: #f3f0fb;
+  --chip-text: #481e9e;
+  --chip-border: #e3dcf6;
 
   /* Surfaces & Typography */
-  --bg-desktop: #efeDF8;
-  --bg-app: #f6f5fb;
+  --bg-desktop: #efedf6;
+  --bg-app: #f6f5fa;
   --bg-card: #ffffff;
   --text-ink: #191825;
   --text-body: #4d4b63;
-  --text-muted: #84819b;
-  --border-subtle: #e8e5f3;
+  --text-muted: #76748a;
+  --border-subtle: #e7e5f0;
 
   --shadow-soft: 0 10px 26px rgba(43, 11, 102, 0.06), 0 2px 6px rgba(43, 11, 102, 0.03);
   --shadow-purple: 0 12px 26px rgba(91, 30, 201, 0.26);
@@ -205,8 +189,7 @@ body {
   bottom: 14px;
   width: 14px;
   height: 14px;
-  background: var(--ice-200);
-  opacity: 0.32;
+  background: rgba(255, 255, 255, 0.35);
   transform: rotate(45deg);
   pointer-events: none;
 }
@@ -275,8 +258,8 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ice-200);
-  box-shadow: 0 0 0 3px rgba(215, 242, 247, 0.24);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.24);
 }
 
 /* ==========================================================================
@@ -342,39 +325,32 @@ body {
 }
 
 .mini-wallet-card {
+  background: #ffffff;
+  color: var(--text-ink);
   border-radius: 16px;
-  padding: 14px 14px 13px;
+  padding: 14px 15px 13px;
   cursor: pointer;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   position: relative;
   overflow: hidden;
-  border: 2px solid transparent;
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--shadow-soft);
 }
 
 .mini-wallet-card:hover {
-  transform: translateY(-2px);
-}
-
-.mini-wallet-card.slate {
-  background: var(--slate-600);
-  color: #ffffff;
-  box-shadow: 0 10px 20px rgba(93, 98, 141, 0.22);
-}
-
-.mini-wallet-card.ice {
-  background: var(--ice-200);
-  color: var(--ice-800);
-  box-shadow: 0 10px 20px rgba(30, 118, 138, 0.1);
+  transform: translateY(-1px);
+  border-color: var(--purple-200);
 }
 
 .mini-wallet-card.active-filter {
   border-color: var(--purple-600);
+  background: var(--purple-50);
 }
 
 .mw-kicker {
-  font-size: 0.71rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  opacity: 0.85;
+  color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -383,6 +359,7 @@ body {
 .mw-amount {
   font-size: 1.18rem;
   font-weight: 800;
+  color: var(--text-ink);
   letter-spacing: -0.02em;
   margin: 6px 0 3px;
   font-variant-numeric: tabular-nums;
@@ -391,7 +368,7 @@ body {
 .mw-count {
   font-size: 0.73rem;
   font-weight: 700;
-  opacity: 0.9;
+  color: var(--chip-text);
 }
 
 /* 3 Vibrant Purple Quick Action Tiles (Device Mobile Phone Screen Motif) */
@@ -559,7 +536,7 @@ body {
 }
 
 /* ==========================================================================
-   Accounting Document Cards (Doklady Feed)
+   Accounting Document Cards (Doklady Feed) — Clean Uniform Single-Tone Design
    ========================================================================== */
 .docs-feed {
   display: flex;
@@ -571,7 +548,7 @@ body {
   background: var(--bg-card);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-subtle);
-  padding: 14px 16px;
+  padding: 15px 16px;
   box-shadow: var(--shadow-soft);
   cursor: pointer;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
@@ -579,17 +556,9 @@ body {
 }
 
 .doc-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: var(--purple-200);
-  box-shadow: 0 14px 28px rgba(43, 11, 102, 0.09);
-}
-
-.doc-card.needs-review {
-  border-left: 4px solid #e04363;
-}
-
-.doc-card.xml-ready {
-  border-left: 4px solid var(--purple-600);
+  box-shadow: 0 12px 24px rgba(43, 11, 102, 0.07);
 }
 
 .doc-row-top {
@@ -603,7 +572,7 @@ body {
 .doc-id-group {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .doc-number {
@@ -614,18 +583,14 @@ body {
 }
 
 .source-tag {
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 8px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 9px;
   border-radius: 6px;
-  background: var(--ice-200);
-  color: var(--ice-800);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid var(--chip-border);
   letter-spacing: 0.01em;
-}
-
-.source-tag.pdf {
-  background: var(--purple-100);
-  color: var(--purple-700);
 }
 
 .doc-amount {
@@ -643,7 +608,7 @@ body {
 }
 
 .doc-submeta {
-  margin: 3px 0 10px;
+  margin: 3px 0 11px;
   font-size: 0.76rem;
   color: var(--text-muted);
   display: flex;
@@ -652,9 +617,14 @@ body {
   flex-wrap: wrap;
 }
 
+.doc-submeta strong {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
 .doc-row-bottom {
-  padding-top: 9px;
-  border-top: 1px solid #f2f0f9;
+  padding-top: 10px;
+  border-top: 1px solid #f2f0f8;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -665,42 +635,28 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.71rem;
-  font-weight: 800;
-  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
-}
-
-.status-pill.review {
-  background: var(--review-bg);
-  color: var(--review-text);
-  border: 1px solid var(--review-border);
-}
-
-.status-pill.ready {
-  background: var(--ready-bg);
-  color: var(--ready-text);
-  border: 1px solid var(--ready-border);
-}
-
-.status-pill.exported {
-  background: var(--exported-bg);
-  color: var(--exported-text);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid var(--chip-border);
 }
 
 .receipt-preview-chip {
-  border: 1px solid var(--border-subtle);
-  background: var(--purple-50);
-  color: var(--purple-700);
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   font-family: inherit;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   padding: 5px 11px;
   border-radius: 9px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   transition: all 0.15s ease;
 }
 
@@ -873,10 +829,11 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: var(--ice-200);
-  color: var(--ice-800);
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid var(--chip-border);
   font-size: 0.69rem;
-  font-weight: 800;
+  font-weight: 700;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   margin-bottom: 10px;
@@ -1160,15 +1117,15 @@ body {
 }
 
 .f-select.needs-confirm {
-  border-color: #e24c67;
-  background: #fff7f8;
+  border-color: var(--purple-600);
+  background: var(--purple-50);
 }
 
 .f-warn-hint {
   margin: 4px 0 0;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #cf2d4d;
+  color: var(--chip-text);
 }
 
 .quick-pay-pills {
@@ -1302,23 +1259,15 @@ body {
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  background: var(--purple-600);
-  color: #ffffff;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid var(--chip-border);
   font-size: 0.8rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.dm-step-card:nth-child(2) .dm-num-badge {
-  background: var(--slate-600);
-}
-
-.dm-step-card:nth-child(3) .dm-num-badge {
-  background: var(--ice-200);
-  color: var(--ice-800);
 }
 
 .xml-code-preview {
@@ -1472,7 +1421,7 @@ body {
 .qr-frame {
   width: 118px;
   height: 118px;
-  border: 2.5px dashed var(--ice-200);
+  border: 2.5px dashed rgba(255, 255, 255, 0.7);
   border-radius: 16px;
   position: relative;
   display: flex;
@@ -1485,8 +1434,8 @@ body {
   left: 8px;
   right: 8px;
   height: 2.5px;
-  background: #53e2f5;
-  box-shadow: 0 0 10px #53e2f5;
+  background: #b794f4;
+  box-shadow: 0 0 10px #b794f4;
   animation: scanLaser 1.8s ease-in-out infinite alternate;
 }
 

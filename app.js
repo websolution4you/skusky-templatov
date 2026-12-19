@@ -607,17 +607,15 @@
     list.innerHTML = filtered
       .map(doc => {
         const isRev = doc.status === 'review';
-        const statusLabel = isRev ? 'Vyžaduje kontrolu' : 'XML pripravené';
-        const statusCls = isRev ? 'review' : 'ready';
-        const srcCls = doc.source === 'PDF OCR' ? 'pdf' : '';
+        const statusLabel = isRev ? 'Vyžaduje kontrolu' : '✓ XML pripravené';
         const predInfo = doc.predkontacia ? ` • <strong>${doc.predkontacia}</strong>` : '';
 
         return `
-          <article class="doc-card ${isRev ? 'needs-review' : 'xml-ready'}" data-open-doc="${doc.id}">
+          <article class="doc-card" data-open-doc="${doc.id}">
             <div class="doc-row-top">
               <div class="doc-id-group">
                 <span class="doc-number">${doc.docNum}</span>
-                <span class="source-tag ${srcCls}">${doc.source}</span>
+                <span class="source-tag">${doc.source}</span>
               </div>
               <span class="doc-amount">${fmtEur(doc.total)}</span>
             </div>
@@ -631,9 +629,14 @@
             </div>
 
             <div class="doc-row-bottom">
-              <span class="status-pill ${statusCls}">${statusLabel}</span>
+              <span class="status-pill">${statusLabel}</span>
               <button type="button" class="receipt-preview-chip" data-open-blocek="${doc.id}">
-                🧾 Bloček &amp; detail
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"></path>
+                  <line x1="8" y1="9" x2="16" y2="9"></line>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                </svg>
+                <span>Bloček &amp; detail</span>
               </button>
             </div>
           </article>
@@ -679,7 +682,7 @@
       )
       .join('');
 
-    const payText = doc.payment || '⚠ Neznámy (vyžaduje potvrdenie)';
+    const payText = doc.payment || 'Neznámy (vyžaduje potvrdenie)';
 
     container.innerHTML = `
       <div style="text-align:center;">
@@ -713,7 +716,7 @@
         </div>
         <div class="rcp-payment-line">
           <span>Spôsob úhrady:</span>
-          <span style="color: ${doc.payment ? '#191825' : '#c82847'}; font-weight: 800;">${payText}</span>
+          <span style="color: ${doc.payment ? '#191825' : '#481e9e'}; font-weight: 800;">${payText}</span>
         </div>
       </div>
 
